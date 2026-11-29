@@ -198,3 +198,14 @@ def test_fallo_repetido_no_repite_el_mismo_mensaje(monkeypatch):
     assert primera == "Voy a pasarle esto al equipo para que lo revisen bien."
     assert segunda != primera
     assert "ya tiene" in segunda
+
+
+def test_china_followups_do_not_trigger_fixed_quotes():
+    for mensaje in (
+        "No, es marítimo desde China",
+        "¿Cuál es la próxima salida marítima desde China?",
+        "El proveedor confirma que recibieron mi carga marítima en China",
+        "No quiero el costo, quiero confirmar que recibieron el envío marítimo de China",
+        "El cliente envió una imagen. [DATOS LEÍDOS DE LA IMAGEN: China aéreo, tarifa por libra]",
+    ):
+        assert orchestrator.buscar_respuesta_fija(mensaje) is None

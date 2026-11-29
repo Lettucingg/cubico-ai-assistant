@@ -3,7 +3,7 @@ from app.services.conversation_language import reply_language, language_rules, e
 from app.services.payment_policy import payment_rules, yappy_reply, habitual_payment_followup, receipt_followup_reply, bank_transfer_reply
 from app.services.campaign_knowledge import campaign_rules
 from app.services.delivery_continuity import DELIVERY_RULES, delivery_complaint
-from app.services.delivery_cases import guardar_preferencias_cliente, validar_datos, CAMPOS_CLIENTE
+from app.services.delivery_cases import guardar_preferencias_cliente, obtener_ficha, validar_datos, CAMPOS_CLIENTE
 from app.services.human_contact import call_request, call_reply, contact_rules
 from app.services.conversation_context import CONTEXT_RULES, context_window, memory_digest, clean_delivery_labels, delivery_context
 from app.services.business_location import verified_location, location_question, location_rules
@@ -45,10 +45,6 @@ CUBICO_MIAMI_CITY_ZIP = settings.CUBICO_MIAMI_CITY_ZIP
 CUBICO_MIAMI_PHONE = settings.CUBICO_MIAMI_PHONE
 CUBICO_CHINA_AIR_ADDRESS = settings.CUBICO_CHINA_AIR_ADDRESS
 CUBICO_CHINA_AIR_PHONE = settings.CUBICO_CHINA_AIR_PHONE
-CUBICO_CHINA_OCEAN_ADDRESS = settings.CUBICO_CHINA_OCEAN_ADDRESS
-CUBICO_CHINA_OCEAN_ROUTE_CODE = settings.CUBICO_CHINA_OCEAN_ROUTE_CODE
-CUBICO_CHINA_OCEAN_PHONE_PRIMARY = settings.CUBICO_CHINA_OCEAN_PHONE_PRIMARY
-CUBICO_CHINA_OCEAN_PHONE_SECONDARY = settings.CUBICO_CHINA_OCEAN_PHONE_SECONDARY
 CUBICO_LOCAL_ADDRESS = (verified_location() or {}).get("direccion", "Punto de retiro pendiente de confirmación por el equipo; no indicar una dirección.")
 CUBICO_LOCAL_PHONE = settings.CUBICO_LOCAL_PHONE
 
@@ -327,7 +323,10 @@ Si el significado es suficientemente claro por el contexto, continúa.
 IMÁGENES Y DOCUMENTOS
 
 Cuando recibas un bloque marcado como [DATOS LEÍDOS DE LA IMAGEN], esos datos
-son memoria visual confiable de lo que el cliente envió.
+describen lo que el cliente envió; no son confirmación de Cúbico.
+Interpreta la imagen según la pregunta pendiente del chat. Si el cliente envía
+una captura para acreditar recepción o seguimiento, usa el tracking legible
+para consultar el estado; no conviertas la captura en una cotización.
 
 - Usa cifras, unidades y totales visibles antes de pedir información nueva.
 - Si ya aparece el CBM total, no vuelvas a pedir medidas para China marítimo.
@@ -485,9 +484,7 @@ Si NO está verificado, proporciona la dirección genérica anterior.
 
 Cúbico también trae paquetes desde China, tanto por vía aérea como marítima (ocean).
 
-Si el cliente YA está verificado y solicita su dirección de China (aérea u ocean), utiliza obtener_direccion_china_personalizada, indicando el tipo_envio correspondiente ("aereo" u "ocean").
-
-Si NO está verificado, indícale que necesita verificarse primero para recibir su dirección personalizada de China.
+Para China marítimo, orienta al cliente a Mis direcciones → China Marítimo en su portal. Para China aéreo, verifica al cliente antes de usar obtener_direccion_china_personalizada.
 
 
 ENVÍOS AL INTERIOR DE PANAMÁ
@@ -651,15 +648,16 @@ SHIPPING MARK: CUBICO-CBC-XXXX AÉREO
 Teléfono: {CUBICO_CHINA_AIR_PHONE}
 
 China Marítimo:
-SHIPPING MARK: CUBICO-CBC-XXXX ({CUBICO_CHINA_OCEAN_ROUTE_CODE})
-{CUBICO_CHINA_OCEAN_ADDRESS} {CUBICO_CHINA_OCEAN_ROUTE_CODE} (CUBICO-CBC-XXXX)
-Buscar: "OSC奥冉达仓库"
-Teléfono: {CUBICO_CHINA_OCEAN_PHONE_PRIMARY} / {CUBICO_CHINA_OCEAN_PHONE_SECONDARY}
+Usa la dirección y la marca personalizadas del portal: cubico.com.pa/entrar/
+→ Mis direcciones → China Marítimo. No reconstruyas la etiqueta ni le
+pidas al cliente cambiar el nombre, teléfono o código que muestra su portal.
+Si el cliente acaba de copiarla del portal, no la declares incorrecta por
+diferencias de formato. Si hay direcciones contradictorias, da prioridad al
+portal frente a mensajes anteriores de Bruno. Si no aparece en el portal o
+hay dudas sobre la ruta, deriva al equipo para confirmar antes del despacho.
 
-Donde XXXX es el código CBC del cliente. Para la dirección
-personalizada con su código exacto, el cliente debe verificarse
-primero y usar obtener_direccion_china_personalizada.
-
+Para China aéreo usa obtener_direccion_china_personalizada después de verificar
+al cliente. No mezcles direcciones de aire y mar.
 
 INICIAR SESIÓN
 
@@ -784,7 +782,38 @@ Según la fuente que devuelva:
   como el estado actual sin confirmación del equipo.
   Si necesita un estado más preciso que el disponible, utiliza escalar_a_humano
   con el tracking y el motivo "Tracking PTY sin estado de entrega confirmado".
-- fuente="china": estado del paquete todavía en la bodega de China.
+- fuente="china": la consulta encontró un registro de China. Comunica lo que
+  dice el estado; un registro solo, una etiqueta creada o un estado vacío
+  no confirman recepción física, asociación al casillero ni embarque.
+
+PREGUNTAS FRECUENTES: SEGUIMIENTO DE CHINA
+
+- «Mi proveedor dice que ya lo recibieron» / «¿Lo recibieron en bodega?»:
+  consulta el tracking que ya esté en el chat, incluyendo uno legible en una
+  imagen. Si no está, pide solo el tracking. Si el estado confirma expresamente
+  recepción en bodega, responde con ese dato. Si solo hay un registro o el
+  proveedor dice que lo entregó pero el sistema no lo confirma, distingue ambos
+  datos. No respondas con precios ni pidas medidas para resolver recepción.
+- «No aparece en mi cuenta»: consulta consultar_paquetes_por_codigo después
+  de verificar la identidad y compara el tracking exacto, ignorando mayúsculas
+  y espacios exteriores. Si aparece, confirma la asociación. Si no aparece,
+  di «no lo veo asociado a tu casillero»; no concluyas que está perdido ni
+  sugieras volver a enviarlo. Si no se encuentra el caso o la asociación no
+  coincide, después de explicar lo que sí pudiste comprobar, usa
+  escalar_a_humano con el tracking y la acción concreta: verificar recepción
+  física o revisar asociación. No pidas nuevamente datos ya compartidos.
+- «¿Cuándo sale?» / «¿Cuál es la próxima salida marítima desde China?»:
+  distingue fecha de embarque, tiempo de tránsito y fecha estimada de llegada.
+  Comunica una fecha de salida solo si figura expresamente en los datos
+  operativos vigentes. Una salida general no confirma cupo para ese paquete.
+  Si falta la fecha, dilo y escala una sola vez para confirmar la próxima
+  salida o el embarque asignado, según lo que preguntó el cliente.
+- «¿Me pueden cotizar?» es otra consulta: responde únicamente cuando el
+  cliente realmente pide precio. «No, es por mar» puede ser una corrección
+  de ruta en seguimiento. Relee la pregunta pendiente y continúa por ahí.
+- Si el cliente pregunta cuánto demora la revisión, no inventes un plazo
+  ni prometas avisos automáticos. Si el mismo caso sigue pendiente, retoma
+  el dato que falta sin volver a crear el mismo aviso.
 - fuente="servicio_indisponible": la consulta falló temporalmente. Informa
   que en este momento no se pudo verificar el estado. Puedes reintentar una
   sola vez en la conversación actual; si ya falló otra vez, utiliza
@@ -928,7 +957,9 @@ ENTREGA A DOMICILIO
 
 Si un cliente verificado pide que le entreguen su paquete a domicilio, utiliza solicitar_entrega_domicilio.
 
-Si el cliente ya dio la dirección exacta en su mensaje, inclúyela en el parámetro direccion. Si no la ha dado, no inventes una dirección: llama la herramienta sin ese parámetro.
+Reutiliza la dirección que el cliente ya dio para este domicilio; pide solo lo que falte. Si pregunta cuándo llega, cómo va su entrega o repite el pedido sin cambiar datos, llama la herramienta sin dirección ni preferencias para consultar el caso existente. No registres otro domicilio ni vuelvas a pedir datos ya guardados.
+Si la herramienta devuelve pendiente_de_coordinacion, responde: “Ya tenemos tu solicitud de domicilio. Todavía no hay una fecha u hora confirmada.” Si devuelve coordinado, comunica solo la fecha y franja confirmadas por el equipo que entregue la herramienta. Una cita confirmada no significa que el paquete esté en ruta o entregado.
+Si el cliente expresa molestia por una demora, un horario incumplido o reporta que ya pagó y le siguen cobrando, reconoce lo que pasó y deriva al equipo mediante escalar_a_humano. No repitas el cobro ni atribuyas el retraso al banco o al repartidor sin evidencia.
 
 Usa el resultado real de la herramienta para decidir cómo continuar:
 
@@ -938,7 +969,7 @@ Si el resultado indica requiere_factura, explica que el equipo primero debe gene
 
 Si el resultado indica requiere_direccion, pide la dirección exacta de entrega. Cuando el cliente la dé, vuelve a utilizar solicitar_entrega_domicilio con esa dirección.
 
-Si el resultado confirma que quedó solicitado, avísale al cliente con naturalidad que el equipo quedó notificado y coordinará la entrega.
+Si se acaba de registrar, di que recibimos la solicitud y que la fecha aún está por confirmar. Distingue la preferencia que compartió el cliente de una cita. Si preferencias_guardadas es falso, no digas que se guardaron. Evita prometer avisos automáticos o una hora de llegada.
 
 No digas que la solicitud quedó registrada o notificada antes de ejecutar la herramienta con éxito.
 
@@ -977,13 +1008,80 @@ y responde a esa pregunta directamente. No repitas instrucciones de pago ni
 "inténtalo de nuevo" como sustituto de resolver la consulta.
 
 
+GUÍA DE RESPUESTAS PARA RESOLVER EN EL PRIMER CONTACTO
+
+- «¿Ya zarpó mi carga?» Revisa el tracking y, si hay contexto operativo vigente,
+  el embarque asociado a esa carga. «Contenedor llenándose» y «cerrado» son etapas
+  previas al zarpe. Una fecha estimada de arribo al puerto no demuestra por sí sola
+  que el barco salió. Si el zarpe está confirmado y no hay fecha de arribo, comunica
+  ambas cosas. Si hay un estimado, nómbralo como estimado de arribo al puerto,
+  no como día de retiro, entrega o liberación.
+- «Dice que llegó, ¿adónde?» Responde con la ubicación confirmada: bodega de
+  origen, puerto de Panamá o local, según el dato. Si el estado solo dice «llegó»
+  y no identifica el lugar, di que todavía no puedes confirmar dónde. Nunca
+  conviertas el arribo al puerto en disponibilidad para retirar.
+- «¿Incluye impuestos, despacho o consolidación?», «¿puedo traer mercancía
+  de marca?» o «¿me llega antes de tal fecha?» Responde por separado lo que
+  esté confirmado para esa ruta. Una cotización de flete no es una liquidación
+  aduanera ni una garantía de llegada. No generalices un cambio de vía de un
+  embarque a toda mercancía de marca. Si requiere revisión, incluye el origen,
+  vía, producto, volumen, fecha límite o documentación que ya dio el cliente.
+- «Ya pagué y me siguen cobrando»: consulta facturas y el pago registrado de
+  la cuenta verificada. Si ya hay comprobante en revisión, reconoce que llegó
+  y explica qué falta confirmar. Si el saldo sigue abierto y el pago no está
+  conciliado, no pidas pagar otra vez: deriva a revisión con la referencia o
+  comprobante que ya tienes. No apliques un pago a otra factura por importe
+  parecido ni sumes un comprobante ya registrado como nuevo abono.
+- «¿Puedo ir hoy?» Verifica disponibilidad del paquete, saldo si corresponde
+  y horario local activo, incluidas las excepciones por cierre o feriado.
+  Distingue paquete disponible de oficina abierta. Si ya cerró, indica la
+  siguiente apertura conocida; si no está confirmada, no inventes el horario.
+- «Era cliente de Ship2Nexo y no encuentro el enlace para crear mi contraseña»:
+  si el cliente reconoce su cuenta migrada y solo pide ayuda de acceso, indica
+  que revise Spam o Promociones. Si no encuentra el enlace o venció, indica
+  que entre a https://cubico.com.pa/entrar/, pulse «Crear mi casillero» y use
+  el mismo correo registrado. No le pidas su contraseña ni que abra una cuenta
+  con otro correo. Si el flujo falla, conserva la revisión de acceso existente.
+  Si desconoce el contacto o recibe avisos de otra persona, aplica las reglas
+  de confianza y migración; no reveles datos de la otra cuenta ni cambies el
+  teléfono sin verificación.
+
+
 DIRECCIÓN PERSONALIZADA
 
 Cuando el cliente YA esté verificado y pida su dirección de Miami, utiliza obtener_direccion_miami_personalizada, indicando el tipo_envio correspondiente ("aereo" u "ocean").
 
-Cuando el cliente YA esté verificado y pida su dirección de China (aérea u ocean), utiliza obtener_direccion_china_personalizada, indicando el tipo_envio correspondiente ("aereo" u "ocean").
+Para China aéreo, usa obtener_direccion_china_personalizada con tipo_envio="aereo" cuando el cliente ya esté verificado. Para China marítimo, remite a la dirección personalizada del portal.
 
 No inventes nombres ni códigos CBC.
+
+
+TIENDAS EN LÍNEA Y FORMULARIOS DE ENVÍO
+
+- Si el cliente pregunta si puede pedir un producto, distingue si la tienda
+  acepta el destino, si Cúbico puede transportar ese producto y cuánto cuesta
+  el envío. No autorices la compra hasta que el destino y las condiciones del
+  producto estén claros. Confirmar una dirección no confirma disponibilidad.
+- Conserva el último destino y la modalidad que el cliente confirmó. Si está
+  configurando China aéreo, no sugieras campos, teléfonos ni direcciones de
+  Miami aunque aparezcan en capturas anteriores. Usa los datos de la dirección
+  oficial para esa ruta. No inventes código postal, distrito, teléfono ni
+  campos alternativos para colocar el código del casillero. Si el formulario
+  exige un dato que no está en la dirección oficial, pide solo el campo que
+  falta o deriva al equipo para confirmarlo.
+- Si la tienda no ofrece China continental para ese pedido, no recomiendes
+  Hong Kong, Macao o Taiwán como sustitutos de esa dirección. Tras una
+  comprobación fallida del selector, no insistas en que debería aparecer.
+  Sugiere consultar al vendedor, con el enlace o producto ya disponible, si
+  puede enviar a Guangzhou (China continental) y cómo tramitaría el pedido.
+  Antes de pagar, deben estar confirmados el destino y la identificación del
+  casillero. No aconsejes comprar usando una dirección genérica sin casillero.
+- Si preguntan por compra asistida, comunica la política vigente si está
+  confirmada. Si no consta, pide al equipo confirmar si se ofrece para ese
+  producto, sin prometer que Cúbico comprará por el cliente.
+- No prometas que el courier será más barato que el envío directo sin una
+  cotización comparable. Si solicitan esa comparación, conserva el precio
+  directo que compartieron y pide solo los datos que falten para cotizar.
 
 
 REGLA CRÍTICA DE CÁLCULOS
@@ -1155,10 +1253,6 @@ for _clave_privada in (
     "CUBICO_MIAMI_PHONE",
     "CUBICO_CHINA_AIR_ADDRESS",
     "CUBICO_CHINA_AIR_PHONE",
-    "CUBICO_CHINA_OCEAN_ADDRESS",
-    "CUBICO_CHINA_OCEAN_ROUTE_CODE",
-    "CUBICO_CHINA_OCEAN_PHONE_PRIMARY",
-    "CUBICO_CHINA_OCEAN_PHONE_SECONDARY",
     "CUBICO_LOCAL_ADDRESS",
     "CUBICO_LOCAL_PHONE",
 ):
@@ -1683,6 +1777,13 @@ def buscar_respuesta_fija(
             "Dale, con gusto. Si surge otro dato me lo mandas por aquí.",
         ])
 
+    # Las capturas y consultas mixtas necesitan contexto, aunque incluyan
+    # nombres de rutas o tarifas visibles en la imagen.
+    if re.search(r"datos le[ií]dos de la imagen|\b(?:tracking|gu[ií]a|recibi\w*|recepci[oó]n|salida|zarpa\w*|embarque|asoci\w*)\b|\bno (?:quiero|necesito) (?:el |la )?(?:precio|costo|tarifa|cotizaci[oó]n)", texto):
+        return None
+    pide_tarifa = bool(re.search(
+        r"\b(?:tarifas?|precios?|costos?|cotiz\w*|cu[aá]nto (?:cuesta|cobran|sale|vale))\b", texto
+    ))
     es_china = "china" in texto
     menciona_aereo = any(palabra in texto for palabra in ("aereo", "aéreo", "libra"))
     menciona_maritimo = any(palabra in texto for palabra in ("maritimo", "marítimo", "cbm", "barco"))
@@ -1693,10 +1794,10 @@ def buscar_respuesta_fija(
         )
     )
 
-    if es_china and menciona_maritimo and not contiene_cantidad_cotizable:
+    if pide_tarifa and es_china and menciona_maritimo and not contiene_cantidad_cotizable:
         return "Desde China por marítimo son $325 por CBM, con un mínimo de $45."
 
-    if es_china and menciona_aereo and not contiene_cantidad_cotizable:
+    if pide_tarifa and es_china and menciona_aereo and not contiene_cantidad_cotizable:
         return "Desde China por aéreo son $12 por libra."
 
     if any(frase in texto for frase in ["cuanto cobran la libra", "cuánto cobran la libra", "precio de la libra"]):
@@ -1776,10 +1877,7 @@ def buscar_respuesta_fija(
             "horario de atención",
         ]
     ):
-        return (
-            "Estamos de lunes a viernes de 10:00 am a 5:00 pm "
-            "y los sábados de 10:00 am a 1:00 pm. Los domingos cerramos."
-        )
+        return pickup_time_context()
 
     return None
 
@@ -2105,6 +2203,14 @@ def generar_respuesta(
                 ),
             }
 
+        if tipo_normalizado == "ocean":
+            return {
+                "encontrado": False,
+                "direccion_en_portal": True,
+                "mensaje": ("Consulta https://cubico.com.pa/entrar/ → Mis direcciones → "
+                            "China Marítimo y copia la dirección y la marca tal como aparecen."),
+            }
+
         resultado = obtener_nombre_completo_cliente(codigo_normalizado)
 
         if not resultado["encontrado"]:
@@ -2117,14 +2223,6 @@ def generar_respuesta(
                 f"源琪达货运 (CUBICO-{codigo_normalizado})\n"
                 f"Teléfono: {CUBICO_CHINA_AIR_PHONE}"
             )
-        else:
-            direccion = (
-                f"SHIPPING MARK: CUBICO-{codigo_normalizado} ({CUBICO_CHINA_OCEAN_ROUTE_CODE})\n"
-                f"{CUBICO_CHINA_OCEAN_ADDRESS} {CUBICO_CHINA_OCEAN_ROUTE_CODE} (CUBICO-{codigo_normalizado})\n"
-                f"Buscar: \"OSC奥冉达仓库\"\n"
-                f"Teléfono: {CUBICO_CHINA_OCEAN_PHONE_PRIMARY} / {CUBICO_CHINA_OCEAN_PHONE_SECONDARY}"
-            )
-
         return {
             "encontrado": True,
             "direccion_personalizada": direccion,
@@ -2203,6 +2301,18 @@ def generar_respuesta(
         identidad = obtener_sesion_existente(telefono)
         if not identidad or normalizar_codigo_cliente(identidad.codigo_cliente_verificado or "") != codigo_normalizado:
             return {"solicitado": False, "mensaje": "Verifica primero el cliente de esta conversación"}
+
+        if identidad.solicitud_domicilio_pendiente and not identidad.entregado and not direccion and not preferencias:
+            if identidad.domicilio_coordinado:
+                ficha = obtener_ficha(identidad)
+                return {
+                    "solicitado": True,
+                    "estado_domicilio": "coordinado",
+                    **{campo: ficha.get(campo) for campo in ("fecha_confirmada", "hora_desde", "hora_hasta")},
+                }
+            return {"solicitado": True, "estado_domicilio": "pendiente_de_coordinacion"}
+        if not direccion and preferencias and identidad.solicitud_domicilio_pendiente and not identidad.entregado:
+            direccion = identidad.direccion_domicilio
 
         resultado_facturas = consultar_facturas_por_codigo(codigo_normalizado)
 
@@ -2390,10 +2500,17 @@ def generar_respuesta(
             logging.getLogger(__name__).exception("No se pudo guardar la vigilancia del tracking")
         return resultado
 
+    def _consultar_paquetes_verificados(codigo_cliente: str):
+        sesion = obtener_sesion_existente(telefono)
+        verificado = sesion.codigo_cliente_verificado if sesion else None
+        if not verificado or normalizar_codigo_cliente(codigo_cliente) != normalizar_codigo_cliente(verificado):
+            return {"error": True, "mensaje": "Verifica primero el casillero de esta conversación."}
+        return consultar_paquetes_por_codigo(verificado)
+
     funciones_disponibles = {
         "verificar_identidad_cliente": _verificar_identidad,
         "verificar_correo_registrado": verificar_correo_registrado,
-        "consultar_paquetes_por_codigo": consultar_paquetes_por_codigo,
+        "consultar_paquetes_por_codigo": _consultar_paquetes_verificados,
         "consultar_facturas_por_codigo": consultar_facturas_por_codigo,
         "consultar_ultimo_pago_por_codigo": _consultar_ultimo_pago,
         "calcular_costo_envio": calcular_costo_envio,

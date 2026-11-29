@@ -100,7 +100,7 @@ def test_actual_quick_replies_and_assistant_payment_evidence(monkeypatch):
     assert 'No tengo un número de pago' in reply and 'do-not-publish' not in reply
     assert 'No tengo un número de pago' in orchestrator.buscar_respuesta_fija('¿Están en el directorio de Yappy?')
     hours=orchestrator.buscar_respuesta_fija('¿Qué horario tienen?')
-    assert '10:00 am' in hours and '1:00 pm' in hours and '9:00' not in hours
+    assert '10:00 a 17:00' in hours and '10:00 a 13:00' in hours
 
 
 def test_operational_source_failure_not_zero(monkeypatch):

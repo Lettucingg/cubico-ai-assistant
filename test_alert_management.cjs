@@ -35,3 +35,10 @@ const enriched=collect([{...human,contexto_atencion:structured}],[],[])[0];
 assert.equal(enriched.contexto,structured);assert.match(detail(structured),/&lt;script&gt;/);assert.ok(!detail(structured).includes('<script>'));
 assert.equal(filter([enriched],'paquete mal identificado').length,1);
 console.log('Actionable guides, real quotes, search and HTML escaping: passed');
+
+const pickup={...s,tipo:'retiro',pago_resuelto:true,pago_reportado:false};
+const delivery={...pickup,tipo:'domicilio',direccion:'Calle 1',paquetes_preparados:true};
+const queues=collect([human],[pickup,delivery,{...delivery,domicilio_coordinado:true},{...pickup,entregado:true},s],[]);
+assert.deepEqual(filter(queues,'','operaciones').map(a=>a.kind),['retiro','domicilio','direccion']);
+assert.deepEqual(filter(queues,'','equipo').map(a=>a.kind),['humano']);
+assert.deepEqual(filter(queues,'','pagos').map(a=>a.kind),['pago']);
