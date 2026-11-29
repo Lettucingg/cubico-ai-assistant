@@ -108,10 +108,9 @@ def mailbox(customer,question):
         label=('China ' if 'china' in text else 'Miami ')+('marítimo' if mode=='ocean' else 'aéreo')
         if 'china' in text:
             if mode=='ocean':
-                address=settings.CUBICO_CHINA_OCEAN_ADDRESS.strip();route=settings.CUBICO_CHINA_OCEAN_ROUTE_CODE.strip()
-                phones=[p.strip() for p in (settings.CUBICO_CHINA_OCEAN_PHONE_PRIMARY,settings.CUBICO_CHINA_OCEAN_PHONE_SECONDARY) if p.strip()]
-                required={'dirección':address,'código de ruta':route,'teléfono':' / '.join(phones)}
-                lines=[f'SHIPPING MARK: CUBICO-{code} ({route})',address+' '+route+' (CUBICO-'+code+')','Tel: '+' / '.join(phones)]
+                missing.append(label+': copiar la dirección y la marca del portal: '
+                               'https://cubico.com.pa/entrar/ → Mis direcciones → China Marítimo.')
+                continue
             else:
                 address=settings.CUBICO_CHINA_AIR_ADDRESS.strip();phone=settings.CUBICO_CHINA_AIR_PHONE.strip()
                 required={'dirección':address,'teléfono':phone}

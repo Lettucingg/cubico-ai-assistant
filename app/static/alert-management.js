@@ -14,12 +14,16 @@
     solicitudes.forEach(s=>{
       const target={view:'packages',tel:s.telefono,type:s.tipo},version=[text(s.actualizado_en),s.monto_reportado??null,!!s.tiene_comprobante,text(s.referencia_pago)];
       if(s.pago_reportado&&!s.pago_confirmado)add('pago',s.telefono+':'+s.tipo,version,(s.tiene_comprobante?'Comprobante por revisar':'Pago por comprobar')+' · '+s.nombre,s.monto_reportado==null?'Monto pendiente de completar':'Monto reportado: $'+Number(s.monto_reportado).toFixed(2),target,true);
-      if(s.tipo==='domicilio'&&(!s.direccion||s.direccion==='—'))add('direccion',s.telefono+':'+s.tipo,[text(s.actualizado_en)],'Domicilio sin dirección · '+s.nombre,'Falta confirmar la dirección exacta del cliente.',target);
+      if(!s.entregado&&s.tipo==='domicilio'&&(!s.direccion||s.direccion==='—'))add('direccion',s.telefono+':'+s.tipo,[text(s.actualizado_en)],'Domicilio sin dirección · '+s.nombre,'Falta confirmar la dirección exacta del cliente.',target);
+      else if(!s.entregado && s.pago_resuelto && (s.tipo==='retiro'||s.tipo==='domicilio') && !s.domicilio_coordinado && (s.tipo==='domicilio'||!s.paquetes_preparados)){
+        const paso=s.paquetes_preparados?'Coordinar domicilio':'Preparar paquetes';
+        add(s.tipo,s.telefono+':'+s.tipo,[text(s.paquetes),paso],paso+' · '+s.nombre,s.tipo==='retiro'?'Retiro en oficina':'Entrega a domicilio',target);
+      }
     });
     oportunidades.filter(o=>o.estado==='nueva').forEach(o=>add('oportunidad',o.id,[text(o.actualizada_en||o.creada_en)],'Nueva oportunidad · '+(o.empresa||o.nombre_contacto||o.telefono),o.resumen||'Posible cliente empresarial',{view:'opportunities',id:o.id},true));
     return rows.map(a=>({...a,contexto:context(a,convs.find(c=>c.telefono===a.target.tel))}));
   }
-  const groups={humano:'equipo',mensaje:'equipo',fallido:'equipo',pago:'pagos',direccion:'operaciones',malid:'equipo',demora_miami:'equipo',oportunidad:'negocios'};
+  const groups={humano:'equipo',mensaje:'equipo',fallido:'equipo',pago:'pagos',direccion:'operaciones',retiro:'operaciones',domicilio:'operaciones',malid:'equipo',demora_miami:'equipo',oportunidad:'negocios'};
   const labels={equipo:'Atención del equipo',pagos:'Pagos por revisar',operaciones:'Retiros y domicilios',negocios:'Negocios'};
   function filter(rows,search='',group='all'){
     const query=search.trim().toLocaleLowerCase('es');
@@ -32,6 +36,8 @@
       mensaje:['Mensaje pendiente',['Leer el último mensaje y comprobar si ya recibió respuesta.'],'Revisar la consulta antes de redactar una respuesta.'],
       fallido:['Mensaje no entregado',['Revisar el error de entrega y el estado actual del mensaje.','Si venció la ventana de WhatsApp, usar una plantilla aprobada; evitar reenvíos duplicados.'],'Hay un mensaje que no llegó a entregarse. Revisa el contenido antes de volver a enviarlo.'],
       pago:['Pago por comprobar',['Comparar monto, referencia y destinatario del comprobante con el pago recibido.','Consultar el saldo actualizado antes de confirmar el pago o liberar la entrega.'],'Voy a revisar tu comprobante y confirmar el pago recibido antes de actualizar el saldo.'],
+      retiro:['Retiro en oficina',['Verificar los paquetes de la solicitud y prepararlos para el retiro.'],'Estamos preparando tus paquetes para el retiro.'],
+      domicilio:['Domicilio pendiente',['Revisar la dirección, los paquetes y la disponibilidad de reparto en la ficha.','Confirmar la fecha y franja en la ficha cuando estén acordadas.'],'Tenemos tu solicitud de domicilio. Te podemos confirmar la fecha cuando esté coordinada.'],
       direccion:['Dirección pendiente',['Pedir dirección completa, referencia y contacto para la entrega.','Confirmar disponibilidad de reparto antes de prometer una fecha.'],'¿Me compartes la dirección completa y una referencia para revisar la entrega a domicilio?'],
       oportunidad:['Oportunidad comercial',['Revisar la necesidad del negocio y los datos que faltan.','Asignar un responsable y preparar una propuesta con tarifas confirmadas.'],'Para preparar tu propuesta, necesitamos confirmar origen, tipo de mercancía y volumen aproximado.'],
       malid:['Paquete mal identificado',['Revisar el tracking y confirmar el destinatario con bodega.','Corregir la asociación al cliente y comprobar el resultado.'],'El registro de tu paquete requiere revisar su identificación antes de confirmar cómo continuar.'],

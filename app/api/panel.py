@@ -1069,7 +1069,7 @@ def actualizar_estado_solicitud(
     tipo = body.get("tipo")
     if tipo not in {"retiro", "domicilio", "pago"}:
         raise HTTPException(status_code=400, detail="Tipo de solicitud inválido")
-    if accion in {"pago_no_recibido", "comprobante_incorrecto"}:
+    if accion in {"pago_no_recibido", "comprobante_incorrecto", "comprobante_anterior", "excedente_por_revisar"}:
         if not sesion.pago_reportado or sesion.pago_confirmado:
             raise HTTPException(status_code=409, detail="No hay un comprobante pendiente de revisión")
         nota = str(body.get("nota") or "").strip()
@@ -1084,7 +1084,38 @@ def actualizar_estado_solicitud(
             "comprobante_media_id": sesion.comprobante_media_id,
             "referencia": sesion.referencia_pago_reportado,
         })
-        actualizar_sesion(telefono, revisiones_comprobante_json=json.dumps(revisiones, ensure_ascii=False))
+        cambios_revision = {}
+        if accion == "comprobante_anterior":
+            revisiones[-1].update({
+                "monto": sesion.monto_pago_reportado,
+                "metodo": sesion.metodo_pago_reportado,
+                "fecha_pago_reportada": sesion.fecha_pago_reportado,
+            })
+            cambios_revision.update(
+                pago_reportado=False, monto_pago_reportado=None,
+                metodo_pago_reportado=None, referencia_pago_reportado=None,
+                fecha_pago_reportado=None, comprobante_media_id=None,
+            )
+        cambios_revision["revisiones_comprobante_json"] = json.dumps(revisiones, ensure_ascii=False)
+        if accion == "comprobante_anterior":
+            from app.db import session_store as store
+
+            with store.SessionSesiones() as db:
+                actualizados = db.query(store.Sesion).filter_by(
+                    telefono=telefono, pago_reportado=True,
+                    pago_confirmado=sesion.pago_confirmado,
+                    comprobante_media_id=sesion.comprobante_media_id,
+                    actualizado_en=sesion.actualizado_en,
+                ).update({
+                    **cambios_revision,
+                    "actualizado_en": datetime.utcnow(),
+                    "solicitud_actualizada_en": datetime.utcnow(),
+                }, synchronize_session=False)
+                if actualizados != 1:
+                    raise HTTPException(status_code=409, detail="El caso cambió; recarga antes de archivar")
+                db.commit()
+        else:
+            actualizar_sesion(telefono, **cambios_revision)
         return {"status": "ok", "accion": accion, "tipo": tipo}
     if tipo == "pago" and accion != "confirmar_pago":
         raise HTTPException(status_code=400, detail="Este caso solamente permite confirmar el pago")

@@ -1,6 +1,11 @@
 {
-  "version": "1.6.19",
-  "fecha": "2026-11-23",
-  "titulo": "Copia rápida de referencias",
-  "novedades": ["Copia solo la referencia del comprobante desde Solicitudes, con un toque."]
+  "version": "1.6.20",
+  "fecha": "2026-11-29",
+  "titulo": "Feriados, entregas y comprobantes",
+  "novedades": [
+    "Bruno tiene en cuenta los feriados de Panamá antes de recomendar un retiro.",
+    "El panel separa las alertas de entregas, pagos y atención del equipo.",
+    "Puedes archivar comprobantes anteriores o dejar un excedente en revisión.",
+    "Bruno guía al cliente al portal para consultar su dirección marítima de China."
+  ]
 }
