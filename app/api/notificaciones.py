@@ -1,3 +1,4 @@
+from app.services import contact_messages
 import hashlib
 import logging
 import re
@@ -166,7 +167,7 @@ def _aviso_desactivado(body: CargaLlegadaBody) -> bool:
         for codigo in settings.CUBICO_SIN_AVISOS_RETIRO_WHATSAPP.split(",")
         if codigo.strip()
     }
-    return normalizar_codigo_cliente(body.codigo) in excluidos
+    return normalizar_codigo_cliente(body.codigo) in excluidos or contact_messages.pausado(body.telefono)
 
 
 def _resultado_desactivado():

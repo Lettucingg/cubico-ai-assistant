@@ -30,7 +30,7 @@ from app.db.session_store import (
     listar_oportunidades_comerciales,
     actualizar_oportunidad_comercial,
 )
-from app.services import panel_profile, notification_preferences
+from app.services import panel_profile, notification_preferences, payment_receipts, contact_messages
 from app.services.attention_context import attention_context
 from app.services.panel_send_once import envio_unico
 from app.services.push_notifications import push_configurado
@@ -772,6 +772,8 @@ def control_operativo_manual(
             "comprobante_media_id": None,
         },
     }
+    if accion == "cancelar_pago" and payment_receipts.pendientes(sesion):
+        raise HTTPException(status_code=409, detail="Archiva los comprobantes desde Solicitudes")
     if accion in cancelaciones:
         actualizar_sesion(telefono, **cancelaciones[accion])
         return {"status": "ok", "accion": accion, "operador": usuario}
@@ -861,7 +863,8 @@ def listar_solicitudes(usuario: str = Depends(verificar_credenciales_panel), tel
 def _serializar_solicitudes(sesiones):
     solicitudes = []
     for sesion in sesiones:
-        comprobante_pendiente = bool(sesion.pago_reportado and not sesion.pago_confirmado)
+        recibos_pendientes = payment_receipts.pendientes(sesion)
+        comprobante_pendiente = bool(recibos_pendientes or (sesion.pago_reportado and not sesion.pago_confirmado))
         if sesion.entregado and not comprobante_pendiente:
             continue
         tipos = []
@@ -902,7 +905,7 @@ def _serializar_solicitudes(sesiones):
                         # corresponda a esa compra. La asociación siempre es explícita.
                 except Exception:
                     monto_pendiente = None
-            pago_confirmado_panel = bool(sesion.pago_confirmado)
+            pago_confirmado_panel = bool(sesion.pago_confirmado and not recibos_pendientes)
             paquetes_factura = [
                 paquete.get("tracking")
                 for factura in detalle_facturas
@@ -951,7 +954,7 @@ def _serializar_solicitudes(sesiones):
                 ),
                 "facturas_pendientes": detalle_facturas,
                 "factura_sugerida": factura_sugerida,
-                "pago_reportado": bool(sesion.pago_reportado),
+                "pago_reportado": bool(sesion.pago_reportado or recibos_pendientes),
                 "pago_confirmado": pago_confirmado_panel,
                 "pago_confirmado_sistema": pago_confirmado_sistema,
                 "paquetes_pagados_sistema": pago_solicitud,
@@ -964,7 +967,8 @@ def _serializar_solicitudes(sesiones):
                 ),
                 "paquetes_preparados": bool(sesion.paquetes_preparados),
                 "domicilio_coordinado": bool(sesion.domicilio_coordinado),
-                "tiene_comprobante": bool(sesion.comprobante_media_id),
+                "comprobantes": recibos_pendientes,
+                "tiene_comprobante": bool(sesion.comprobante_media_id or recibos_pendientes),
                 "comprobante_media_id": sesion.comprobante_media_id,
                 "revisiones_comprobante": json.loads(getattr(sesion, "revisiones_comprobante_json", None) or "[]"),
                 "actualizado_en": (
@@ -997,6 +1001,36 @@ def consultar_entregas_panel(response: Response, fecha: str = "", usuario: str =
         return listar_entregas(fecha or hoy_domicilios().isoformat())
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.post("/ruta/domicilio-manual")
+def crear_domicilio_para_ruta(body: dict, usuario: str = Depends(verificar_credenciales_panel)):
+    from app.db.database import SessionLocal
+    from app.tools.clientes import buscar_identidad_activa_por_codigo
+    from app.services.delivery_cases import crear_domicilio_manual
+
+    codigo = str(body.get("codigo") or "").strip()
+    if not codigo:
+        raise HTTPException(status_code=400, detail="Escribe el casillero del cliente")
+    with SessionLocal() as db:
+        tipo, identidad, codigo = buscar_identidad_activa_por_codigo(db, codigo)
+        if identidad is None:
+            raise HTTPException(status_code=404, detail="No encontramos ese casillero activo")
+        telefono = contact_messages.telefono_normalizado(identidad.telefono)
+    if not telefono:
+        raise HTTPException(status_code=409, detail="El casillero no tiene un teléfono válido en Cúbico")
+    trackings = _trackings_listos(codigo)
+    if not trackings:
+        raise HTTPException(status_code=409, detail="Ese casillero no tiene paquetes disponibles para entrega")
+    try:
+        ficha = crear_domicilio_manual(telefono, codigo, tipo, trackings, {
+            "direccion": body.get("direccion"),
+            "zona": body.get("zona") or "por_definir",
+            "fecha_confirmada": body.get("fecha") or hoy_domicilios().isoformat(),
+        }, usuario)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return {"status": "ok", "ficha": ficha, "mensaje_enviado": False}
 
 
 @router.get("/ruta")
@@ -1069,6 +1103,20 @@ def actualizar_estado_solicitud(
     tipo = body.get("tipo")
     if tipo not in {"retiro", "domicilio", "pago"}:
         raise HTTPException(status_code=400, detail="Tipo de solicitud inválido")
+    if accion in {"aprobar_comprobantes", "archivar_comprobantes"}:
+        try:
+            pago = payment_receipts.resolver(
+                telefono, sesion.codigo_cliente_verificado, body.get("comprobantes"),
+                body.get("asignaciones"), usuario, archivar=accion == "archivar_comprobantes",
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
+        except Exception as error:
+            logger.error("No se pudo resolver el lote de comprobantes (%s)", type(error).__name__)
+            raise HTTPException(status_code=502, detail="No se pudo confirmar el registro. Comprueba las referencias en facturación antes de reintentar.") from error
+        return {"status": "ok", "pago": pago}
+    if accion in {"comprobante_anterior", "confirmar_pago"} and payment_receipts.pendientes(sesion):
+        raise HTTPException(status_code=409, detail="Selecciona los comprobantes en la lista del caso")
     if accion in {"pago_no_recibido", "comprobante_incorrecto", "comprobante_anterior", "excedente_por_revisar"}:
         if not sesion.pago_reportado or sesion.pago_confirmado:
             raise HTTPException(status_code=409, detail="No hay un comprobante pendiente de revisión")
@@ -1123,6 +1171,9 @@ def actualizar_estado_solicitud(
     if accion == "confirmar_pago":
         if sesion.pago_confirmado:
             raise HTTPException(status_code=409, detail="Este comprobante ya fue procesado")
+        referencia = body.get("referencia", sesion.referencia_pago_reportado)
+        if referencia is not None and (not isinstance(referencia, str) or len(referencia) > 150):
+            raise HTTPException(status_code=400, detail="Referencia bancaria inválida")
         resultado_pago = None
         if sesion.codigo_cliente_verificado:
             facturas = consultar_facturas_por_codigo(sesion.codigo_cliente_verificado)
@@ -1150,7 +1201,7 @@ def actualizar_estado_solicitud(
                         resultado_pago = registrar_pago_distribuido_desde_panel(
                             sesion.codigo_cliente_verificado, asignaciones,
                             sesion.monto_pago_reportado, sesion.metodo_pago_reportado,
-                            sesion.referencia_pago_reportado, sesion.fecha_pago_reportado,
+                            referencia, sesion.fecha_pago_reportado,
                         )
                     else:
                         resultado_pago = registrar_pago_factura_desde_panel(
@@ -1158,7 +1209,7 @@ def actualizar_estado_solicitud(
                             codigo_factura,
                             sesion.monto_pago_reportado,
                             sesion.metodo_pago_reportado,
-                            sesion.referencia_pago_reportado,
+                            referencia,
                             sesion.fecha_pago_reportado,
                         )
                 except ValueError as error:
@@ -1261,7 +1312,7 @@ async def obtener_imagen_panel(
     sesion = obtener_sesion_existente(telefono)
     if sesion is None:
         raise HTTPException(status_code=404, detail="No existe esa conversación")
-    pertenece = sesion.comprobante_media_id == media_id or any(
+    pertenece = sesion.comprobante_media_id == media_id or any(r["id"] == media_id for r in payment_receipts.recibos(sesion)) or any(
         item.get("tipo") == "image" and item.get("media_id") == media_id
         for item in sesion.obtener_historial()
     )
@@ -1288,8 +1339,19 @@ def obtener_conversacion(telefono: str, usuario: str = Depends(verificar_credenc
     return {
         "telefono": sesion.telefono,
         "historial": sesion.obtener_historial(),
+        "mensajes_pausados": contact_messages.pausado(telefono),
         "contexto_atencion": attention_context(sesion.motivo_escalamiento, sesion.obtener_historial(), sesion.necesita_atencion_humana),
     }
+
+
+@router.post("/conversacion/{telefono}/pausa-mensajes")
+def pausar_mensajes_contacto(telefono: str, body: dict, usuario: str = Depends(verificar_credenciales_panel)):
+    if obtener_sesion_existente(telefono) is None:
+        raise HTTPException(status_code=404, detail="No existe esa conversación")
+    try:
+        return {"pausado": contact_messages.guardar(telefono, body.get("pausado"), usuario)}
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.get("/conversacion/{telefono}/exportar")

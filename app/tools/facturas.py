@@ -144,6 +144,35 @@ def registrar_pago_distribuido_desde_panel(
     codigo_cliente: str, asignaciones: list, monto: float,
     metodo: str | None, referencia: str | None, fecha_reportada: str | None = None,
 ) -> dict:
+    return registrar_lote_pagos_desde_panel(codigo_cliente, [{
+        "asignaciones": asignaciones, "monto": monto, "metodo": metodo,
+        "referencia": referencia, "fecha": fecha_reportada,
+    }])[0]
+
+
+def registrar_lote_pagos_desde_panel(codigo_cliente: str, comprobantes: list) -> list:
+    """Apply each receipt with its own reference in one billing transaction."""
+    if not 1 <= len(comprobantes) <= 50:
+        raise ValueError("Selecciona entre uno y cincuenta comprobantes")
+    db = SessionLocal()
+    try:
+        if db.get_bind().dialect.name == "sqlite":
+            db.execute(text("BEGIN IMMEDIATE"))
+        resultados = [
+            _aplicar_comprobante(db, codigo_cliente, r["asignaciones"], r["monto"],
+                                 r["metodo"], r["referencia"], r["fecha"])
+            for r in comprobantes
+        ]
+        db.commit()
+        return resultados
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def _aplicar_comprobante(db, codigo_cliente, asignaciones, monto, metodo, referencia, fecha_reportada):
     """Una confirmación bancaria, varias aplicaciones; todo o nada."""
     try:
         importe = _dinero(monto)
@@ -152,6 +181,8 @@ def registrar_pago_distribuido_desde_panel(
     except Exception:
         raise ValueError("El comprobante no tiene un monto válido") from None
     metodo_normalizado = (metodo or "").strip().lower()
+    if metodo_normalizado in {"transferencia", "transferencia bancaria", "transferencia ach", "ach xpress"}:
+        metodo_normalizado = "ach"
     if metodo_normalizado not in {"yappy", "ach", "efectivo"}:
         raise ValueError("Selecciona un método de pago válido: Yappy, ACH o efectivo")
     if not isinstance(asignaciones, list) or not 1 <= len(asignaciones) <= 50:
@@ -178,71 +209,60 @@ def registrar_pago_distribuido_desde_panel(
         raise ValueError("Falta la referencia bancaria legible. Revisa el ingreso antes de registrar el pago; no lo confirmes nuevamente")
     if len(aplicaciones) > 1 and not referencia_util:
         raise ValueError("Para distribuir el pago se necesita una referencia legible")
-    db = SessionLocal()
-    try:
-        # SQLite ignora FOR UPDATE. Reclamar la escritura antes de consultar saldos.
-        if db.get_bind().dialect.name == "sqlite":
-            db.execute(text("BEGIN IMMEDIATE"))
-        tipo_cliente, cliente, _ = buscar_identidad_activa_por_codigo(db, codigo_cliente)
-        if cliente is None:
-            raise ValueError("El cliente no existe en facturación")
-        # Serializa las aplicaciones del mismo cliente, incluso entre facturas.
-        db.query(type(cliente)).filter_by(id=cliente.id).with_for_update().one()
-        if referencia_util:
-            propietario_pago = (Pago.cliente_cbc_id == cliente.id if tipo_cliente == "cbc"
-                                else Pago.agencia_id == cliente.id)
-            candidatos = db.query(Pago).filter(
-                propietario_pago, Pago.anulado.isnot(True), Pago.referencia.isnot(None),
-            ).all()
-            duplicado = next((p for p in candidatos
-                if _referencia_pago(p.referencia) == _referencia_pago(referencia_limpia)), None)
-            if duplicado:
-                raise ValueError("Ese número de referencia ya fue registrado; revisa su aplicación")
-        propietario = (Factura.cliente_cbc_id == cliente.id if tipo_cliente == "cbc"
-                       else Factura.agencia_id == cliente.id)
-        facturas = db.query(Factura).filter(
-            propietario, func.upper(Factura.codigo).in_(sorted(aplicaciones)),
-        ).order_by(Factura.id).with_for_update().populate_existing().all()
-        if len(facturas) != len(aplicaciones):
-            raise ValueError("Una factura seleccionada no pertenece al cliente o ya no existe")
-        fecha_pago = datetime.now(UTC).replace(tzinfo=None)
-        if fecha_reportada:
-            for formato in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
-                try:
-                    fecha_pago = datetime.strptime(fecha_reportada.strip(), formato)
-                    break
-                except ValueError:
-                    continue
-        resultados = []
-        for factura in facturas:
-            valor = aplicaciones[factura.codigo.strip().upper()]
-            db.expire(factura, ["pagos"])
-            saldo_antes = _saldo_factura(factura)
-            if saldo_antes <= 0:
-                raise ValueError("La factura ya aparece pagada; recarga antes de confirmar")
-            if valor > saldo_antes:
-                raise ValueError(f"El pago de ${float(valor):.2f} supera el saldo de ${float(saldo_antes):.2f} en {factura.codigo}")
-            db.add(Pago(
-                factura_id=factura.id, tipo_cliente=tipo_cliente,
-                cliente_cbc_id=cliente.id if tipo_cliente == "cbc" else None,
-                agencia_id=cliente.id if tipo_cliente == "agencia" else None,
-                monto=valor, metodo=metodo_normalizado,
-                tipo_pago="completo" if valor == saldo_antes else "parcial",
-                referencia=referencia_limpia if referencia_util else None,
-                fecha_pago=fecha_pago, anulado=False, registrado_por=None,
-            ))
-            saldo_despues = saldo_antes - valor
-            factura.estado = "pagado" if saldo_despues == 0 else "parcial"
-            if factura.estado == "pagado":
-                for paquete in factura.paquetes:
-                    paquete.estado_pago = "pagado"
-            resultados.append({"factura": factura.codigo, "monto_registrado": float(valor),
-                               "saldo_anterior": float(saldo_antes), "saldo_restante": float(saldo_despues),
-                               "estado_factura": factura.estado})
-        db.commit()
-        return {"monto_registrado": float(importe), "distribuciones": resultados}
-    except Exception:
-        db.rollback()
-        raise
-    finally:
-        db.close()
+    tipo_cliente, cliente, _ = buscar_identidad_activa_por_codigo(db, codigo_cliente)
+    if cliente is None:
+        raise ValueError("El cliente no existe en facturación")
+    # Serializa las aplicaciones del mismo cliente, incluso entre facturas.
+    db.query(type(cliente)).filter_by(id=cliente.id).with_for_update().one()
+    if referencia_util:
+        propietario_pago = (Pago.cliente_cbc_id == cliente.id if tipo_cliente == "cbc"
+                            else Pago.agencia_id == cliente.id)
+        candidatos = db.query(Pago).filter(
+            propietario_pago, Pago.anulado.isnot(True), Pago.referencia.isnot(None),
+        ).all()
+        duplicado = next((p for p in candidatos
+            if _referencia_pago(p.referencia) == _referencia_pago(referencia_limpia)), None)
+        if duplicado:
+            raise ValueError("Ese número de referencia ya fue registrado; revisa su aplicación")
+    propietario = (Factura.cliente_cbc_id == cliente.id if tipo_cliente == "cbc"
+                   else Factura.agencia_id == cliente.id)
+    facturas = db.query(Factura).filter(
+        propietario, func.upper(Factura.codigo).in_(sorted(aplicaciones)),
+    ).order_by(Factura.id).with_for_update().populate_existing().all()
+    if len(facturas) != len(aplicaciones):
+        raise ValueError("Una factura seleccionada no pertenece al cliente o ya no existe")
+    fecha_pago = datetime.now(UTC).replace(tzinfo=None)
+    if fecha_reportada:
+        for formato in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
+            try:
+                fecha_pago = datetime.strptime(fecha_reportada.strip(), formato)
+                break
+            except ValueError:
+                continue
+    resultados = []
+    for factura in facturas:
+        valor = aplicaciones[factura.codigo.strip().upper()]
+        db.expire(factura, ["pagos"])
+        saldo_antes = _saldo_factura(factura)
+        if saldo_antes <= 0:
+            raise ValueError("La factura ya aparece pagada; recarga antes de confirmar")
+        if valor > saldo_antes:
+            raise ValueError(f"El pago de ${float(valor):.2f} supera el saldo de ${float(saldo_antes):.2f} en {factura.codigo}")
+        db.add(Pago(
+            factura_id=factura.id, tipo_cliente=tipo_cliente,
+            cliente_cbc_id=cliente.id if tipo_cliente == "cbc" else None,
+            agencia_id=cliente.id if tipo_cliente == "agencia" else None,
+            monto=valor, metodo=metodo_normalizado,
+            tipo_pago="completo" if valor == saldo_antes else "parcial",
+            referencia=referencia_limpia if referencia_util else None,
+            fecha_pago=fecha_pago, anulado=False, registrado_por=None,
+        ))
+        saldo_despues = saldo_antes - valor
+        factura.estado = "pagado" if saldo_despues == 0 else "parcial"
+        if factura.estado == "pagado":
+            for paquete in factura.paquetes:
+                paquete.estado_pago = "pagado"
+        resultados.append({"factura": factura.codigo, "monto_registrado": float(valor),
+                           "saldo_anterior": float(saldo_antes), "saldo_restante": float(saldo_despues),
+                           "estado_factura": factura.estado})
+    return {"monto_registrado": float(importe), "distribuciones": resultados}

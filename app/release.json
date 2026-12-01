@@ -1,11 +1,10 @@
 {
-  "version": "1.6.20",
-  "fecha": "2026-11-29",
-  "titulo": "Feriados, entregas y comprobantes",
+  "version": "1.6.21",
+  "fecha": "2026-11-30",
+  "titulo": "Transferencias, comprobantes y ruta manual",
   "novedades": [
-    "Bruno tiene en cuenta los feriados de Panamá antes de recomendar un retiro.",
-    "El panel separa las alertas de entregas, pagos y atención del equipo.",
-    "Puedes archivar comprobantes anteriores o dejar un excedente en revisión.",
-    "Bruno guía al cliente al portal para consultar su dirección marítima de China."
+    "Revisa cada transferencia y aplica varios comprobantes a una factura sin perder sus referencias.",
+    "Pausa o reanuda los envíos de WhatsApp desde la ficha del contacto.",
+    "Agrega domicilios a Mi ruta por casillero aunque el cliente no te haya escrito."
   ]
 }
