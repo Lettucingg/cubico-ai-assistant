@@ -133,6 +133,9 @@ async def run_due():
         except Exception:
             finish(key,'bloqueada','Revisar aprobación, contenido, idioma, permisos de Meta y destinatario de prueba');continue
         components=[{'type':'body','parameters':[{'type':'text','text':v} for v in values]}] if values else []
+        from app.services.contact_messages import pausado
+        if pausado(recipient):
+            finish(key,'bloqueada','Los envíos a este contacto están pausados');continue
         # No retries: after a timeout the message may already have reached Meta.
         try:
             async with httpx.AsyncClient(timeout=15) as client:

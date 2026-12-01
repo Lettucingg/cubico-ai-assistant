@@ -1,0 +1,42 @@
+/* Operator review: each transfer retains its own amount and reference. */
+(function(root){
+  function amount(value){
+    const v=String(value??'').trim().replace(',','.');
+    if(!/^\d+(?:\.\d{1,2})?$/.test(v))return 0;
+    const cents=Math.round(Number(v)*100);
+    return Number.isSafeInteger(cents)?cents:0;
+  }
+  function render(container, receipts, esc, onChange, onImage, onArchive){
+    container.hidden=!receipts.length;
+    container.innerHTML=receipts.length?'<h4>Comprobantes recibidos ('+receipts.length+')</h4><p>Abre cada imagen, verifica el ingreso y selecciona solo los comprobantes que quieras aplicar.</p>':'';
+    for(const [i,r] of receipts.entries()){
+      const el=container.ownerDocument.createElement('fieldset');
+      el.dataset.receiptId=r.id;
+      el.style.cssText='min-width:0;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px';
+      const method=String(r.metodo||'').trim().toLowerCase();
+      const selected=method.startsWith('transferencia')||method.startsWith('ach')?'ach':method==='yappy'?'yappy':'';
+      el.innerHTML='<legend>Comprobante '+(i+1)+'</legend><label><input type="checkbox" data-receipt-selected> Incluir en el pago</label>'
+        +'<div><button type="button" class="btn" data-receipt-image>Ver imagen</button> <button type="button" class="btn" data-receipt-archive>Archivar</button></div>'
+        +'<small>'+esc(r.fecha||'Fecha no legible')+'</small>'
+        +'<label>Monto (USD)<input data-receipt-amount inputmode="decimal" value="'+esc(r.monto??'')+'"></label>'
+        +'<label>Método<select data-receipt-method><option value="">Seleccionar</option><option value="ach">Transferencia bancaria</option><option value="yappy">Yappy</option></select></label>'
+        +'<label>Referencia bancaria<input data-receipt-reference maxlength="150" value="'+esc(r.referencia||'')+'"></label>';
+      el.querySelector('[data-receipt-method]').value=selected;
+      el.querySelector('[data-receipt-image]').onclick=()=>onImage(r.id);
+      el.querySelector('[data-receipt-archive]').onclick=e=>onArchive(r.id,e.currentTarget);
+      container.appendChild(el);
+    }
+    container.onchange=onChange;
+  }
+  function read(container){
+    const selected=[...container.querySelectorAll('[data-receipt-id]')].filter(el=>el.querySelector('[data-receipt-selected]').checked).map(el=>({
+      id:el.dataset.receiptId,
+      monto:amount(el.querySelector('[data-receipt-amount]').value)/100,
+      metodo:el.querySelector('[data-receipt-method]').value,
+      referencia:el.querySelector('[data-receipt-reference]').value.trim()
+    }));
+    return {selected,total:selected.reduce((sum,r)=>sum+amount(r.monto),0)/100,
+      valid:selected.length>0&&selected.every(r=>r.monto>0&&r.metodo&&r.referencia)};
+  }
+  root.CubicoReceiptReview={render,read};
+})(window);

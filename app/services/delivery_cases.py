@@ -268,3 +268,43 @@ def coordinar_ficha(telefono, token):
         }, synchronize_session=False) != 1:
             raise ValueError("La solicitud cambió; recarga el caso")
         db.commit()
+
+
+def crear_domicilio_manual(telefono, codigo, tipo, trackings, datos, usuario):
+    """Create a route candidate without an inbound chat, without sending anything."""
+    limpios = validar_datos(datos)
+    fecha = date.fromisoformat(limpios.get("fecha_confirmada") or "")
+    if fecha < hoy() or fecha.weekday() >= 5:
+        raise ValueError("Escoge un día de lunes a viernes, a partir de hoy")
+    if not limpios.get("direccion") or not trackings:
+        raise ValueError("Escribe la dirección y verifica los paquetes")
+    from sqlalchemy import text
+    with store.SessionSesiones() as db:
+        if db.get_bind().dialect.name == "sqlite":
+            db.execute(text("BEGIN IMMEDIATE"))
+        sesion = db.query(store.Sesion).filter_by(telefono=telefono).with_for_update().one_or_none()
+        if sesion is None:
+            sesion = store.Sesion(telefono=telefono)
+            db.add(sesion)
+            db.flush()
+        if sesion.codigo_cliente_verificado and sesion.codigo_cliente_verificado != codigo:
+            raise ValueError("El teléfono ya está asociado a otro casillero. Revisa la identidad antes de crear la entrega")
+        if not sesion.entregado and (sesion.solicitud_domicilio_pendiente or sesion.aviso_retiro_pendiente):
+            raise ValueError("Ya hay un retiro o domicilio pendiente. Revisa la solicitud existente")
+        sesion.estado = "verificado"
+        sesion.codigo_cliente_verificado = codigo
+        sesion.tipo_cliente_verificado = tipo
+        sesion.entregado = sesion.paquetes_preparados = sesion.domicilio_coordinado = False
+        sesion.aviso_retiro_pendiente = False
+        sesion.paquetes_a_retirar = None
+        sesion.solicitud_domicilio_pendiente = True
+        sesion.direccion_domicilio = limpios["direccion"]
+        sesion.paquetes_a_domicilio = ", ".join(trackings)
+        sesion.actualizado_en = datetime.utcnow()
+        db.flush()
+        fila = db.query(store.FichaDomicilio).filter_by(clave=clave_caso(sesion)).first()
+        valores = dict(_datos(None, sesion), **limpios)
+        fila = _guardar(db, sesion, fila, valores, usuario)
+        resultado = _serializar(sesion, fila)
+        db.commit()
+        return resultado

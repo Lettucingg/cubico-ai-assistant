@@ -1,3 +1,4 @@
+from app.services import payment_receipts, contact_messages
 from app.services.conversation_language import reply_language
 from app.services.payment_policy import receipt_acknowledgement
 from app.services.cost_analytics import record_whatsapp_response, record_whatsapp_receipts
@@ -62,6 +63,8 @@ async def enviar_mensaje_whatsapp(telefono_destino: str, texto: str):
     Envía un mensaje de texto a un número de WhatsApp usando la API
     de Meta (WhatsApp Cloud API).
     """
+    if contact_messages.pausado(telefono_destino):
+        return httpx.Response(403, json={"error": {"message": "Los envíos a este contacto están pausados"}})
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
 
     headers = {
@@ -90,6 +93,8 @@ async def enviar_mensaje_whatsapp(telefono_destino: str, texto: str):
 
 async def enviar_ubicacion_whatsapp(telefono_destino: str, ubicacion: dict):
     """Send a verified native map pin; callers must validate the configured point."""
+    if contact_messages.pausado(telefono_destino):
+        return httpx.Response(403, json={"error": {"message": "Los envíos a este contacto están pausados"}})
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {"Authorization": f"Bearer {settings.WHATSAPP_TOKEN}",
                "Content-Type": "application/json"}
@@ -106,6 +111,8 @@ async def enviar_imagen_whatsapp(telefono_destino: str, media_id: str, caption: 
     Reenvía una imagen ya existente en WhatsApp (por su media_id)
     a otro número de teléfono.
     """
+    if contact_messages.pausado(telefono_destino):
+        return httpx.Response(403, json={"error": {"message": "Los envíos a este contacto están pausados"}})
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_TOKEN}",
@@ -156,6 +163,8 @@ async def subir_audio_whatsapp(
 
 async def enviar_audio_whatsapp(telefono_destino: str, media_id: str):
     """Envía como audio de WhatsApp un archivo previamente subido a Meta."""
+    if contact_messages.pausado(telefono_destino):
+        return httpx.Response(403, json={"error": {"message": "Los envíos a este contacto están pausados"}})
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_TOKEN}",
@@ -202,6 +211,8 @@ async def subir_media_whatsapp(contenido: bytes, mime_type: str, nombre_archivo:
 
 async def enviar_documento_whatsapp(telefono_destino: str, media_id: str, nombre_archivo: str | None = None):
     """Envía como documento de WhatsApp un archivo previamente subido a Meta."""
+    if contact_messages.pausado(telefono_destino):
+        return httpx.Response(403, json={"error": {"message": "Los envíos a este contacto están pausados"}})
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_TOKEN}",
@@ -230,6 +241,8 @@ async def enviar_plantilla_whatsapp(
     idioma: str = "es",
 ):
     """Envía una plantilla (HSM) aprobada en Meta Business Manager, con o sin variables."""
+    if contact_messages.pausado(telefono_destino):
+        raise HTTPException(status_code=409, detail="Los envíos a este contacto están pausados")
     url = f"https://graph.facebook.com/v21.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
     headers = {
         "Authorization": f"Bearer {settings.WHATSAPP_TOKEN}",
@@ -985,25 +998,10 @@ async def _procesar_mensaje_en_segundo_plano_sin_candado(mensaje: dict):
                 texto_respuesta_imagen = receipt_acknowledgement(reply_language(mensaje.get('texto') or '', getattr(sesion, 'obtener_historial', lambda: [])()))
                 campos = extraer_campos_comprobante(resultado["detalle_completo"])
                 monto = parsear_monto_comprobante(campos.get("monto"))
-                obtener_o_crear_sesion(mensaje["telefono"])
-                actualizar_sesion(
-                    mensaje["telefono"],
-                    pago_reportado=True,
-                    pago_confirmado=False,
-                    # Si el caso anterior ya se entregó, este comprobante
-                    # inicia un ciclo operativo nuevo para el cliente.
-                    entregado=False,
-                    paquetes_preparados=False,
-                    domicilio_coordinado=False,
-                    metodo_pago_reportado=campos.get("metodo"),
-                    monto_pago_reportado=monto,
-                    referencia_pago_reportado=campos.get("referencia"),
-                    fecha_pago_reportado=campos.get("fecha"),
-                    comprobante_media_id=mensaje["media_id"],
-                )
-                await notificar_equipo_comprobante(
-                    mensaje["telefono"], resultado["detalle_completo"], mensaje["media_id"]
-                )
+                if payment_receipts.guardar_imagen(mensaje["telefono"], mensaje["media_id"], monto, campos):
+                    await notificar_equipo_comprobante(
+                        mensaje["telefono"], resultado["detalle_completo"], mensaje["media_id"]
+                    )
 
             respuesta_enviada = None
             if not modo_humano:

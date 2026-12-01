@@ -234,3 +234,21 @@ def test_mismo_abono_con_prefijo_de_comprobante_no_se_cuenta_dos_veces(tmp_path)
     with fabrica() as db:
         assert db.query(Pago).count() == 1
     assert facturas.consultar_facturas_por_codigo("CBC-TEST")["saldo_pendiente_total"] == 40
+
+
+def test_multiple_transfer_receipts_share_one_invoice_and_rollback_on_duplicate(tmp_path):
+    fabrica = _crear_escenario(tmp_path)
+    def item(monto, referencia):
+        return dict(monto=monto, referencia=referencia, metodo="Transferencia bancaria",
+                    fecha="2026-11-30", asignaciones=[dict(factura_codigo="FAC-TEST", monto=monto)])
+    with pytest.raises(ValueError, match="ya fue registrado"):
+        facturas.registrar_lote_pagos_desde_panel("CBC-TEST", [item(4, "REF-A"), item(6, "#ref-a")])
+    with fabrica() as db:
+        assert db.query(Pago).count() == 0
+        assert db.query(Factura).one().estado == "pendiente"
+    resultado = facturas.registrar_lote_pagos_desde_panel("CBC-TEST", [item(4, "REF-A"), item(6, "REF-B")])
+    assert resultado[-1]["distribuciones"][0]["saldo_restante"] == 0
+    with fabrica() as db:
+        assert [(p.referencia, float(p.monto), p.metodo)
+                for p in db.query(Pago).order_by(Pago.id)] == [("REF-A", 4, "ach"), ("REF-B", 6, "ach")]
+        assert db.query(Paquete).one().estado_pago == "pagado"

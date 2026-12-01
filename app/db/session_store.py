@@ -58,6 +58,7 @@ class Sesion(BaseSesiones):
     referencia_pago_reportado = Column(String, nullable=True)
     fecha_pago_reportado = Column(String, nullable=True)
     comprobante_media_id = Column(String, nullable=True)
+    comprobantes_recibidos_json = Column(Text, nullable=True)
     revisiones_comprobante_json = Column(Text, nullable=True)
     solicitud_actualizada_en = Column(DateTime, nullable=True)
 
@@ -274,6 +275,14 @@ class PruebaPlantillaProgramada(BaseSesiones):
     estado = Column(String(30), nullable=False, default='programada', index=True)
     detalle = Column(String(300), nullable=True)
     wamid = Column(String(255), nullable=True)
+
+
+class PausaMensajes(BaseSesiones):
+    __tablename__ = "pausas_mensajes"
+    telefono = Column(String, primary_key=True)
+    pausado = Column(Boolean, nullable=False)
+    usuario = Column(String, nullable=False)
+    actualizado_en = Column(DateTime, nullable=False)
 
 
 BaseSesiones.metadata.create_all(engine_sesiones)
