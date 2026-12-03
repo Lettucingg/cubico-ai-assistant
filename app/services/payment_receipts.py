@@ -1,7 +1,8 @@
 """Queue WhatsApp receipt images independently of their allocation to invoices."""
 import json
-from datetime import datetime, UTC
+from datetime import datetime, timedelta, UTC
 from decimal import Decimal, InvalidOperation
+from typing import NamedTuple
 
 from sqlalchemy import text
 
@@ -41,24 +42,37 @@ def _guardar(sesion, lista, *, procesado=False):
     sesion.actualizado_en = sesion.solicitud_actualizada_en = ahora
 
 
-def guardar_imagen(telefono, media_id, monto, campos):
+class RecepcionComprobante(NamedTuple):
+    guardado: bool
+    acusar_recibo: bool
+
+
+def guardar_imagen(telefono, media_id, monto, campos, *, agrupar_acuse=False):
     with store.SessionSesiones() as db:
         s = _bloquear(db, telefono)
         lista = recibos(s)
         anterior = s.comprobante_media_id
         if media_id == anterior or any(r["id"] == media_id for r in lista):
-            return False
+            return RecepcionComprobante(False, False)
         if anterior and s.pago_reportado and not s.pago_confirmado and not any(r["id"] == anterior for r in lista):
             lista.append(dict(id=anterior, monto=s.monto_pago_reportado,
                               metodo=s.metodo_pago_reportado, referencia=s.referencia_pago_reportado,
                               fecha=s.fecha_pago_reportado, estado="pendiente"))
-        lista.append(dict(id=media_id, monto=monto, metodo=campos.get("metodo"),
-                          referencia=campos.get("referencia"), fecha=campos.get("fecha"), estado="pendiente"))
+        ahora = datetime.now(UTC)
+        limite = (ahora - timedelta(seconds=90)).isoformat()
+        acusar = agrupar_acuse and not any(
+            (r.get("acuse_reservado_en") or "") > limite for r in lista
+        )
+        recibo = dict(id=media_id, monto=monto, metodo=campos.get("metodo"),
+                      referencia=campos.get("referencia"), fecha=campos.get("fecha"), estado="pendiente")
+        if acusar:
+            recibo["acuse_reservado_en"] = ahora.isoformat()
+        lista.append(recibo)
         if s.entregado:
             s.entregado = s.paquetes_preparados = s.domicilio_coordinado = False
         _guardar(s, lista)
         db.commit()
-        return True
+        return RecepcionComprobante(True, acusar)
 
 
 def _importe(valor):

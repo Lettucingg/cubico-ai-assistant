@@ -992,19 +992,24 @@ async def _procesar_mensaje_en_segundo_plano_sin_candado(mensaje: dict):
                         sesion.tipo_cliente_verificado,
                     )
 
+            enviar_acuse_imagen = True
             if resultado["es_comprobante"]:
                 # Payment validation belongs to the team's ledger review, never
                 # to model prose based on the visible beneficiary/brand.
                 texto_respuesta_imagen = receipt_acknowledgement(reply_language(mensaje.get('texto') or '', getattr(sesion, 'obtener_historial', lambda: [])()))
                 campos = extraer_campos_comprobante(resultado["detalle_completo"])
                 monto = parsear_monto_comprobante(campos.get("monto"))
-                if payment_receipts.guardar_imagen(mensaje["telefono"], mensaje["media_id"], monto, campos):
+                recepcion = payment_receipts.guardar_imagen(
+                    mensaje["telefono"], mensaje["media_id"], monto, campos, agrupar_acuse=not modo_humano
+                )
+                enviar_acuse_imagen = recepcion.acusar_recibo
+                if recepcion.guardado:
                     await notificar_equipo_comprobante(
                         mensaje["telefono"], resultado["detalle_completo"], mensaje["media_id"]
                     )
 
             respuesta_enviada = None
-            if not modo_humano:
+            if not modo_humano and enviar_acuse_imagen:
                 respuesta_enviada = await enviar_respuesta_natural(
                     mensaje["telefono"],
                     texto_respuesta_imagen,

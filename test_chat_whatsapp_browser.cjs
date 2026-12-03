@@ -27,6 +27,10 @@ const screenshotDir=process.env.QA_SCREENSHOT_DIR;
      const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, PUT, DELETE, OPTIONS'};
      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
      let data={};
+     if(url.pathname.startsWith('/panel/imagen/')){
+      await new Promise(resolve=>setTimeout(resolve,250));
+      return route.fulfill({headers,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="250" height="1000"/>'});
+     }
      if(url.pathname==='/panel/costos')data=costs;
      else if(url.pathname==='/panel/conversaciones'||url.pathname==='/panel/actividad')data=[conversation];
      else if(['/panel/solicitudes','/panel/oportunidades','/panel/alertas/paquetes','/panel/alertas/papelera'].includes(url.pathname))data=[];
@@ -75,6 +79,25 @@ const screenshotDir=process.env.QA_SCREENSHOT_DIR;
     await page.locator('#customer-close').click();
     assert.equal(await page.locator('.inbox #customer-panel').count(),1,'closed drawer restored to its original layout');
     assert.equal(await page.locator('#chat-actions-toggle').getAttribute('aria-expanded'),'false');
+   }
+
+   if(width===390){
+    const initial=Array.from({length:30},(_,i)=>({role:'user',content:`Mensaje de prueba ${i}`,timestamp:'2026-10-19T21:42:00Z'}));
+    const photo={role:'user',tipo:'image',media_id:'fixture-photo',content:'Foto de prueba',timestamp:'2026-10-19T21:43:00Z'};
+    await page.evaluate(history=>{firmaHistorialActivo='';renderMensajes(history)},[...initial,photo]);
+    await page.waitForFunction(()=>document.querySelector('.chat-image')?.naturalHeight>0);
+    const gap=()=>page.locator('#messages').evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight);
+    assert(Math.abs(await gap())<=2,'A late portrait photo must leave the latest message visible');
+    const anchor=()=>page.evaluate(()=>document.querySelectorAll('.bubble.in')[8].getBoundingClientRect().top-document.getElementById('messages').getBoundingClientRect().top);
+    await page.evaluate(()=>{const el=document.getElementById('messages');el.scrollTop=document.querySelectorAll('.bubble.in')[8].offsetTop-document.querySelector('.bubble.in').offsetTop});
+    const oldOffset=await anchor();
+    await page.evaluate(history=>renderMensajes(history),[...initial.slice(3),photo,{...initial[0],content:'Nuevo mensaje'}]);
+    const retained=await page.evaluate(()=>[...document.querySelectorAll('.bubble.in')].find(el=>el.querySelector('.message-text')?.textContent==='Mensaje de prueba 8').getBoundingClientRect().top-document.getElementById('messages').getBoundingClientRect().top);
+    assert(Math.abs(retained-oldOffset)<=2,'The same message must stay put when older entries leave the history');
+    await page.locator('#messages').evaluate(el=>{el.scrollTop=el.scrollHeight});
+    await page.evaluate(history=>renderMensajes(history),[...initial.slice(3),photo,{...initial[0],content:'Nuevo mensaje recibido'}]);
+    await page.waitForFunction(()=>document.querySelector('.chat-image')?.naturalHeight>0);
+    assert(Math.abs(await gap())<=2,'A new message follows the bottom only when the operator was already there');
    }
 
    if(screenshotDir){fs.mkdirSync(screenshotDir,{recursive:true});await page.screenshot({path:path.join(screenshotDir,`chat-${width}.png`)})}
