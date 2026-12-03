@@ -23,8 +23,8 @@ def test_receipts_do_not_overwrite_and_archiving_keeps_other_receipt(sessions, m
         db.add(store.Sesion(telefono=phone, codigo_cliente_verificado="CBC-TEST",
                             pago_reportado=True, comprobante_media_id="A", monto_pago_reportado=4))
         db.commit()
-    assert payment_receipts.guardar_imagen(phone, "B", 6, {"metodo": "transferencia", "referencia": "XYZ"})
-    assert not payment_receipts.guardar_imagen(phone, "B", 6, {})
+    assert payment_receipts.guardar_imagen(phone, "B", 6, {"metodo": "transferencia", "referencia": "XYZ"}).guardado
+    assert not payment_receipts.guardar_imagen(phone, "B", 6, {}).guardado
     assert [r["id"] for r in payment_receipts.pendientes(store.obtener_sesion_existente(phone))] == ["A", "B"]
     payment_receipts.resolver(phone, "CBC-TEST", [{"id": "A"}], None, "staff", archivar=True)
     loaded = store.obtener_sesion_existente(phone)
@@ -68,3 +68,28 @@ def test_contact_pause_blocks_outbound_text_and_uses_normalized_number(sessions,
     post.assert_not_called()
     contact_messages.guardar("60001111", False, "staff")
     assert not contact_messages.pausado("50760001111")
+
+
+def test_receipt_burst_keeps_distinct_images_and_reserves_one_reply(sessions, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    phone = "50760003333"
+    with sessions() as db:
+        db.add(store.Sesion(telefono=phone))
+        db.commit()
+
+    class Clock(datetime):
+        current = datetime(2026, 12, 3, 15, 0, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz):
+            return cls.current.astimezone(tz)
+
+    monkeypatch.setattr(payment_receipts, "datetime", Clock)
+    assert payment_receipts.guardar_imagen(phone, "A", 4, {}, agrupar_acuse=False) == (True, False)
+    assert payment_receipts.guardar_imagen(phone, "B", 8, {}, agrupar_acuse=True) == (True, True)
+    assert payment_receipts.guardar_imagen(phone, "C", 9, {}, agrupar_acuse=True) == (True, False)
+    Clock.current += timedelta(seconds=91)
+    assert payment_receipts.guardar_imagen(phone, "C", 9, {}, agrupar_acuse=True) == (False, False)
+    assert payment_receipts.guardar_imagen(phone, "D", 2, {}, agrupar_acuse=True) == (True, True)
+    assert [r["id"] for r in payment_receipts.pendientes(store.obtener_sesion_existente(phone))] == list("ABCD")

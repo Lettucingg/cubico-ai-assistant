@@ -16,3 +16,18 @@
 #packages .case-reference button{min-height:44px;justify-self:start}
 #packages .case-reference [role=status]{margin:0}
 #packages .case-reference [role=status]:empty{display:none}
+
+/* Receipt data stays in distinct rows, even on a narrow phone. */
+#case-receipts{display:grid;gap:10px;margin:16px 0}
+#case-receipts>h4,#case-receipts>p{margin:0}
+#case-receipts>p,.receipt-review-date{font-size:13px;line-height:1.5;color:var(--muted)}
+.receipt-review-card{min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.receipt-review-card>legend{padding:0 6px;font-size:13px;font-weight:700}
+.receipt-review-body,.receipt-review-fields{display:grid;min-width:0;gap:10px}
+.receipt-review-select{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.receipt-review-select input{width:18px;height:18px;margin:0;flex:none}
+.receipt-review-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.receipt-review-buttons .btn{min-height:44px;white-space:normal}
+.receipt-review-date{margin:0}
+.receipt-review-fields label{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--muted)}
+.receipt-review-fields input,.receipt-review-fields select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:8px 10px}

@@ -8,19 +8,21 @@
   }
   function render(container, receipts, esc, onChange, onImage, onArchive){
     container.hidden=!receipts.length;
-    container.innerHTML=receipts.length?'<h4>Comprobantes recibidos ('+receipts.length+')</h4><p>Abre cada imagen, verifica el ingreso y selecciona solo los comprobantes que quieras aplicar.</p>':'';
+    container.innerHTML=receipts.length?'<h4>Comprobantes recibidos ('+receipts.length+')</h4><p>Revisa la imagen y verifica el ingreso antes de aplicar el comprobante a una factura.</p>':'';
     for(const [i,r] of receipts.entries()){
       const el=container.ownerDocument.createElement('fieldset');
       el.dataset.receiptId=r.id;
-      el.style.cssText='min-width:0;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px';
+      el.className='receipt-review-card';
       const method=String(r.metodo||'').trim().toLowerCase();
       const selected=method.startsWith('transferencia')||method.startsWith('ach')?'ach':method==='yappy'?'yappy':'';
-      el.innerHTML='<legend>Comprobante '+(i+1)+'</legend><label><input type="checkbox" data-receipt-selected> Incluir en el pago</label>'
-        +'<div><button type="button" class="btn" data-receipt-image>Ver imagen</button> <button type="button" class="btn" data-receipt-archive>Archivar</button></div>'
-        +'<small>'+esc(r.fecha||'Fecha no legible')+'</small>'
+      el.innerHTML='<legend>Comprobante '+(i+1)+'</legend><div class="receipt-review-body">'
+        +'<label class="receipt-review-select"><input type="checkbox" data-receipt-selected> Incluir en el pago</label>'
+        +'<div class="receipt-review-buttons"><button type="button" class="btn" data-receipt-image>Ver imagen</button><button type="button" class="btn" data-receipt-archive>Archivar</button></div>'
+        +'<p class="receipt-review-date">Fecha: '+esc(r.fecha||'no legible')+'</p>'
+        +'<div class="receipt-review-fields">'
         +'<label>Monto (USD)<input data-receipt-amount inputmode="decimal" value="'+esc(r.monto??'')+'"></label>'
         +'<label>Método<select data-receipt-method><option value="">Seleccionar</option><option value="ach">Transferencia bancaria</option><option value="yappy">Yappy</option></select></label>'
-        +'<label>Referencia bancaria<input data-receipt-reference maxlength="150" value="'+esc(r.referencia||'')+'"></label>';
+        +'<label>Referencia bancaria<input data-receipt-reference maxlength="150" value="'+esc(r.referencia||'')+'"></label></div></div>';
       el.querySelector('[data-receipt-method]').value=selected;
       el.querySelector('[data-receipt-image]').onclick=()=>onImage(r.id);
       el.querySelector('[data-receipt-archive]').onclick=e=>onArchive(r.id,e.currentTarget);
