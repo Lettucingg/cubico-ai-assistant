@@ -134,7 +134,7 @@
           <aside class="chat-list"><div class="pane-head"><div class="pane-head-row"><h2>Chats</h2><button class="btn" id="nc-open" type="button">+ Nuevo chat</button><span id="chat-unread-count" class="chat-unread-count" aria-live="polite">0 sin leer</span><button class="btn" id="reading-toggle" type="button" aria-pressed="false" aria-label="Activar lectura grande">Aa</button><details class="chat-more-filters"><summary aria-label="Más filtros de conversaciones">⋯</summary><select class="filter" id="filtro-select" aria-label="Filtrar conversaciones"><option>Todas</option><option>Sin leer</option><option>Necesitan humano</option><option>Bruno atendiendo</option></select></details></div><input class="chat-search" id="chat-search" placeholder="Buscar un chat…" aria-label="Buscar cliente"/><div class="chat-filter-tabs" aria-label="Filtrar conversaciones"><button type="button" data-chat-filter-tab="todas" aria-pressed="true">Todas<span class="sr-only"> · </span><span id="chat-total-count" class="sr-only">0</span></button><button type="button" data-chat-filter-tab="sin_leer" aria-pressed="false">Sin leer</button><button type="button" data-chat-filter-tab="humano" aria-pressed="false">Atención</button></div><p class="chat-open-hint">Haz clic o toca un cliente para abrir el chat <span aria-hidden="true">›</span></p></div><button class="unread-notice open-first-unread" id="unread-notice" type="button" hidden></button><div class="chat-load-status" id="chat-load-status" hidden><span role="status" id="chat-load-message"></span><button class="btn" type="button" id="chat-load-retry">Reintentar</button></div><div class="chat-items" id="chat-items">
             <div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:12px">Cargando conversaciones…</div>
           </div><p class="chat-list-legend"><i aria-hidden="true"></i>Los puntos dorados indican chats sin leer.</p></aside>
-          <section class="conversation"><div class="chat-welcome" id="chat-welcome"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 8h30a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H20L7 44V11a3 3 0 0 1 2-3Z"/><circle cx="17" cy="22" r="1"/><circle cx="25" cy="22" r="1"/><circle cx="33" cy="22" r="1"/></svg><h2>¿A quién quieres responder?</h2><p>Elige una conversación de la izquierda para leerla.</p><button class="btn open-first-unread" id="open-first-unread" type="button" hidden>Abrir primer chat sin leer <span aria-hidden="true">→</span></button><small id="chat-welcome-status">Cargando conversaciones…</small></div><header class="conv-head"><div class="conv-person"><button class="mobile-chat-back" id="mobile-chat-back" aria-label="Volver a conversaciones">‹</button><div class="person" id="conv-avatar">—</div><div><b id="conv-name">Selecciona una conversación</b><small><i class="dot"></i><span id="conv-status-line">Elige un chat de la lista</span></small></div></div><div class="conv-actions"><button class="btn chat-editing-done" id="chat-editing-done" type="button" aria-label="Cerrar teclado">Listo</button><div class="chat-actions-wrap"><button class="btn" id="chat-actions-toggle" aria-controls="customer-panel" aria-expanded="false" disabled>Gestionar</button></div><span id="extra-actions" style="display:contents"></span></div></header><aside id="attention-guide" hidden aria-label="Contexto de atención"></aside><div class="messages" id="messages" tabindex="0" aria-label="Historial de la conversación"><div class="day">Selecciona una conversación para ver su historial</div></div><footer class="composer"><details class="internal-assistant" id="bruno-panel"><summary>Consultar a Bruno <small>Privado · solo para el equipo</small></summary><div class="bruno-body"><div class="bruno-shortcuts"><button type="button" data-bruno-prompt="¿Cuánto debe este cliente?">Saldo actual</button><button type="button" data-bruno-prompt="¿Qué paquetes tiene registrados?">Paquetes</button><button type="button" data-bruno-prompt="¿Cuándo fue el último pago?">Último pago</button></div><label for="bruno-question">¿Qué necesitas consultar o responder?</label><textarea id="bruno-question" rows="2" maxlength="2000" placeholder="Pega un tracking o el mensaje del cliente. Ej.: ¿dónde está este paquete?"></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-ask">Consultar</button><button type="button" class="btn" id="bruno-prepare">Preparar respuesta</button></div><p id="bruno-status" role="status" aria-live="polite"></p><div id="bruno-result" hidden><small id="bruno-source"></small><p id="bruno-answer"></p><details class="bruno-sources"><summary>Ver datos consultados</summary><div id="bruno-evidence"></div></details><div id="bruno-draft-section" hidden><label for="bruno-draft">Borrador para revisar antes de enviar</label><textarea id="bruno-draft" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-copy">Copiar</button><button type="button" class="btn" id="bruno-use">Pasar al editor</button></div></div></div></div></details><div class="rewrite-tools"><button type="button" class="btn" id="rewrite-text" aria-describedby="rewrite-help">Corregir texto</button><span id="rewrite-help">Prepara un borrador para que lo revises; no se envía solo.</span></div><section id="rewrite-preview" hidden><label for="rewrite-result">Borrador para revisar · todavía no se envió</label><textarea id="rewrite-result" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="rewrite-use">Usar este borrador</button><button type="button" class="btn" id="rewrite-cancel">Descartar</button></div></section><p id="bruno-reviewed-label" hidden role="status"></p><div class="attach-menu" id="attach-menu"><button class="attach-option" type="button" id="attach-location"><span class="attach-option-icon">⌖</span><span><b>Ubicación del local</b><small>Mapa con el pin confirmado</small></span></button><button class="attach-option" type="button" data-attach-kind="image"><span class="attach-option-icon">▧</span><span><b>Foto</b><small>JPG o PNG</small></span></button><button class="attach-option" type="button" data-attach-kind="document"><span class="attach-option-icon">PDF</span><span><b>Documento</b><small>Archivo PDF</small></span></button></div><div class="attach-preview" id="attach-preview" style="display:none"></div><div class="compose-row"><button class="voice" id="voice" aria-label="Grabar mensaje de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><button class="attach" id="attach-btn" aria-label="Añadir archivo o ubicación" title="Añadir archivo o ubicación" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input type="file" id="attach-image-input" accept="image/jpeg,image/png" style="display:none"/><input type="file" id="attach-pdf-input" accept="application/pdf,.pdf" style="display:none"/><textarea class="compose-input" id="message-input" rows="1" aria-label="Mensaje para el cliente" placeholder="Escribe un mensaje…" disabled></textarea><button class="send" id="send" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9ZM7 12h15"/></svg></button></div><div class="send-feedback" id="send-feedback" role="status" aria-live="polite" hidden><span id="send-feedback-icon" aria-hidden="true"></span><span id="send-feedback-text"></span></div><div class="draft-tools" id="draft-tools" hidden><button type="button" id="draft-select-all">Seleccionar todo</button><button type="button" id="draft-copy">Copiar</button></div><div class="compose-foot"><span id="mode-label">Selecciona una conversación para comenzar</span><span>Enter: nueva línea · Ctrl/⌘ + Enter: enviar</span></div></footer></section>
+          <section class="conversation"><div class="chat-welcome" id="chat-welcome"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 8h30a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H20L7 44V11a3 3 0 0 1 2-3Z"/><circle cx="17" cy="22" r="1"/><circle cx="25" cy="22" r="1"/><circle cx="33" cy="22" r="1"/></svg><h2>¿A quién quieres responder?</h2><p>Elige una conversación de la izquierda para leerla.</p><button class="btn open-first-unread" id="open-first-unread" type="button" hidden>Abrir primer chat sin leer <span aria-hidden="true">→</span></button><small id="chat-welcome-status">Cargando conversaciones…</small></div><header class="conv-head"><div class="conv-person"><button class="mobile-chat-back" id="mobile-chat-back" aria-label="Volver a conversaciones">‹</button><div class="person" id="conv-avatar">—</div><div><b id="conv-name">Selecciona una conversación</b><small><i class="dot"></i><span id="conv-status-line">Elige un chat de la lista</span></small></div></div><div class="conv-actions"><button class="btn chat-editing-done" id="chat-editing-done" type="button" aria-label="Cerrar teclado">Listo</button><div class="chat-actions-wrap"><button class="btn" id="chat-actions-toggle" aria-controls="customer-panel" aria-expanded="false" disabled>Gestionar</button></div><span id="extra-actions" style="display:contents"></span></div></header><aside id="attention-guide" hidden aria-label="Contexto de atención"></aside><div class="messages" id="messages" tabindex="0" aria-label="Historial de la conversación"><div class="day">Selecciona una conversación para ver su historial</div></div><footer class="composer"><details class="internal-assistant" id="bruno-panel"><summary>Consultar a Bruno <small>Privado · solo para el equipo</small></summary><div class="bruno-body"><div class="bruno-shortcuts"><button type="button" data-bruno-prompt="¿Cuánto debe este cliente?">Saldo actual</button><button type="button" data-bruno-prompt="¿Qué paquetes tiene registrados?">Paquetes</button><button type="button" data-bruno-prompt="¿Cuándo fue el último pago?">Último pago</button></div><label for="bruno-question">¿Qué necesitas consultar o responder?</label><textarea id="bruno-question" rows="2" maxlength="2000" placeholder="Pega un tracking o el mensaje del cliente. Ej.: ¿dónde está este paquete?"></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-ask">Consultar</button><button type="button" class="btn" id="bruno-prepare">Preparar respuesta</button></div><p id="bruno-status" role="status" aria-live="polite"></p><div id="bruno-result" hidden><small id="bruno-source"></small><p id="bruno-answer"></p><details class="bruno-sources"><summary>Ver datos consultados</summary><div id="bruno-evidence"></div></details><div id="bruno-draft-section" hidden><label for="bruno-draft">Borrador para revisar antes de enviar</label><textarea id="bruno-draft" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-copy">Copiar</button><button type="button" class="btn" id="bruno-use">Pasar al editor</button></div></div></div></div></details><section id="rewrite-preview" hidden><label for="rewrite-result">Borrador para revisar · todavía no se envió</label><textarea id="rewrite-result" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="rewrite-use">Usar este borrador</button><button type="button" class="btn" id="rewrite-cancel">Descartar</button></div></section><p id="bruno-reviewed-label" hidden role="status"></p><div class="attach-menu" id="attach-menu"><button class="attach-option" type="button" id="attach-location"><span class="attach-option-icon">⌖</span><span><b>Ubicación del local</b><small>Mapa con el pin confirmado</small></span></button><button class="attach-option" type="button" data-attach-kind="image"><span class="attach-option-icon">▧</span><span><b>Foto</b><small>JPG o PNG</small></span></button><button class="attach-option" type="button" data-attach-kind="document"><span class="attach-option-icon">PDF</span><span><b>Documento</b><small>Archivo PDF</small></span></button></div><div class="attach-preview" id="attach-preview" style="display:none"></div><div class="compose-row"><button class="voice" id="voice" aria-label="Grabar mensaje de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><button class="attach" id="attach-btn" aria-label="Añadir archivo o ubicación" title="Añadir archivo o ubicación" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input type="file" id="attach-image-input" accept="image/jpeg,image/png" style="display:none"/><input type="file" id="attach-pdf-input" accept="application/pdf,.pdf" style="display:none"/><textarea class="compose-input" id="message-input" rows="1" spellcheck="true" aria-label="Mensaje para el cliente" placeholder="Escribe un mensaje…" disabled></textarea><button class="send" id="send" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9ZM7 12h15"/></svg></button></div><div class="send-feedback" id="send-feedback" role="status" aria-live="polite" hidden><span id="send-feedback-icon" aria-hidden="true"></span><span id="send-feedback-text"></span></div><div class="draft-tools" id="draft-tools" hidden><button type="button" id="rewrite-text" aria-controls="rewrite-preview">Corregir texto</button><button type="button" id="draft-select-all">Seleccionar todo</button><button type="button" id="draft-copy">Copiar</button></div><div class="compose-foot"><span id="mode-label">Selecciona una conversación para comenzar</span><span>Enter: nueva línea · Ctrl/⌘ + Enter: enviar</span></div></footer></section>
           <aside class="customer" id="customer-panel" aria-labelledby="management-title"><div class="customer-head"><h3 id="management-title">Gestionar conversación</h3><button class="customer-close" id="customer-close" type="button" aria-label="Cerrar panel">×</button></div>
 <div class="profile"><div class="person" id="profile-avatar">—</div><div><h3 id="profile-name">—</h3><p id="profile-code">—</p><span class="risk" id="profile-risk">Sin conversación</span></div></div>
 <div class="management-tabs" role="tablist" aria-label="Gestionar conversación"><button type="button" role="tab" id="tab-cliente" aria-controls="management-cliente" aria-selected="true">Cliente</button><button type="button" role="tab" id="tab-chat" aria-controls="management-chat" aria-selected="false" tabindex="-1">Chat</button></div>
@@ -745,7 +745,7 @@
         catch(e){say(e.message||'No se pudo cancelar');btn.disabled=false}
       }));
 
-      const enControl=!!modoControl[conv.telefono];
+      const enControl=!!conv.atencion_humana_directa;
       const operador=conv.atencion_humana_por||null;
       const esMio=enControl&&operador===usuarioActual;
       const esAjeno=enControl&&!esMio;
@@ -760,7 +760,8 @@
       document.querySelector('.management-mode').classList.toggle('human',enControl);
       const puedeResponder=!esAjeno;
       document.getElementById('message-input').disabled=!puedeResponder;
-      document.getElementById('send').disabled=!puedeResponder||enviosTextoEnCurso.has(telActivo);
+      document.getElementById('send').disabled=!puedeResponder||enviosTextoEnCurso.has(telActivo)||enviosArchivoEnCurso.has(telActivo);
+      document.getElementById('attach-btn').disabled=!puedeResponder||enviosArchivoEnCurso.has(telActivo);
       document.getElementById('message-input').readOnly=enviosTextoEnCurso.has(telActivo);
       voice.disabled=!puedeResponder||!navigator.mediaDevices||typeof MediaRecorder==='undefined';
 
@@ -1152,22 +1153,31 @@
       accionSimple(telActivo,'/panel/atender/','Conversación marcada como atendida');
     });
 
+    const controlesEnCurso=new Set();
     document.getElementById('takeover').addEventListener('click',async()=>{
       if(!telActivo)return;
-      const actual=convs.find(c=>c.telefono===telActivo);
-      if(!actual)return;
+      const telefono=telActivo;
+      const session=creds;
+      const actual=convs.find(c=>c.telefono===telefono);
+      if(!actual||controlesEnCurso.has(telefono))return;
       const activa=!!actual.atencion_humana_directa;
       const esMia=activa&&actual.atencion_humana_por===usuarioActual;
       const transferir=activa&&!esMia;
       if(transferir&&!window.confirm('Esta conversación la atiende '+(actual.atencion_humana_por||'otro operador')+'. ¿Quieres transferirla a tu usuario?'))return;
       const activar=!esMia;
+      controlesEnCurso.add(telefono);
       try{
-        const r=await apiPost(`/panel/control/${telActivo}`,{accion:activar?'tomar':'devolver',forzar:transferir});
+        const r=await apiPost(`/panel/control/${telefono}`,{accion:activar?'tomar':'devolver',forzar:transferir});
         if(r.ok){
           const respuesta=await r.json();
-          modoControl[telActivo]=activar;
-          if(actual)actual.atencion_humana_directa=activar;
-          if(actual){actual.atencion_humana_por=activar?respuesta.operador:null;actual.atencion_humana_desde=activar?new Date().toISOString():null}
+          if(creds!==session)return;
+          modoControl[telefono]=activar;
+          const actualizado=convs.find(c=>c.telefono===telefono);
+          if(actualizado){
+            actualizado.atencion_humana_directa=activar;
+            actualizado.atencion_humana_por=activar?respuesta.operador:null;
+            actualizado.atencion_humana_desde=activar?new Date().toISOString():null;
+          }
           renderLista(convs);
           const conv=convs.find(c=>c.telefono===telActivo);
           actualizarEncabezadoChat(conv);
@@ -1178,8 +1188,10 @@
           say(detalle);
         }
       }catch(e){say('Error de conexión')}
+      finally{controlesEnCurso.delete(telefono)}
     });
 
+    const enviosArchivoEnCurso=new Set();
     const enviosTextoEnCurso=new Set(),intentosEnvioTexto=new Map(),estadosEnvio=new Map();
     function estadoEnvio(telefono,tipo,texto){estadosEnvio.set(telefono,{tipo,texto});if(telActivo===telefono)pintarEstadoEnvio()}
     function pintarEstadoEnvio(){
@@ -1277,28 +1289,45 @@
       mostrarPreviewArchivo();
     }
     async function enviarArchivoSeleccionado(){
-      if(!telActivo||!archivoSeleccionado)return;
+      const telefono=telActivo,archivo=archivoSeleccionado,session=creds;
+      const input=document.getElementById('message-input');
+      if(!telefono||!archivo||input.disabled||input.readOnly||enviosArchivoEnCurso.has(telefono))return;
+      enviosArchivoEnCurso.add(telefono);
       const form=new FormData();
-      form.append('archivo',archivoSeleccionado);
+      form.append('archivo',archivo);
       form.append('tipo',tipoArchivoSeleccionado);
       const btnSend=document.getElementById('send');
       btnSend.disabled=true;attachBtn.disabled=true;
       say('Enviando archivo…');
       try{
-        const r=await apiRequest(`/panel/enviar-archivo/${telActivo}`,{method:'POST',body:form});
+        const r=await apiRequest(`/panel/enviar-archivo/${telefono}`,{method:'POST',body:form});
         let datos=null;try{datos=await r.json()}catch(e){}
         if(r.ok&&datos&&datos.ok){
+          if(creds!==session)return;
           say('Archivo enviado');
-          cancelarArchivoSeleccionado();
-          try{const rh=await apiGet(`/panel/conversacion/${telActivo}`);if(rh.ok)renderMensajes((await rh.json()).historial)}catch(e){}
-          recargarConversaciones();
+          if(telActivo===telefono&&archivoSeleccionado===archivo)cancelarArchivoSeleccionado();
+          try{
+            const rh=await apiGet(`/panel/conversacion/${telefono}`);
+            if(rh.ok){
+              const {historial}=await rh.json();
+              if(creds===session&&telActivo===telefono)renderMensajes(historial);
+            }
+          }catch(e){}
+          if(creds===session)recargarConversaciones();
         }else{
           say((datos&&(datos.motivo||datos.detail))||'No se pudo enviar el archivo');
         }
       }catch(e){say('Error de conexión')}
-      btnSend.disabled=!telActivo;attachBtn.disabled=!telActivo;
+      finally{
+        enviosArchivoEnCurso.delete(telefono);
+        if(creds===session&&telActivo===telefono){
+          btnSend.disabled=input.disabled||enviosTextoEnCurso.has(telefono);
+          attachBtn.disabled=input.disabled;
+        }
+      }
     }
     async function manejarEnvio(){
+      if(enviosArchivoEnCurso.has(telActivo))return;
       if(archivoSeleccionado)await enviarArchivoSeleccionado();
       else await enviarMensaje();
     }
