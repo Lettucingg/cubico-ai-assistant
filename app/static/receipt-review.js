@@ -8,7 +8,7 @@
   }
   function render(container, receipts, esc, onChange, onImage, onArchive){
     container.hidden=!receipts.length;
-    container.innerHTML=receipts.length?'<h4>Comprobantes recibidos ('+receipts.length+')</h4><p>Revisa la imagen y verifica el ingreso antes de aplicar el comprobante a una factura.</p>':'';
+    container.innerHTML=receipts.length?'<h4>Comprobantes del cliente ('+receipts.length+')</h4><p>Si recibiste el dinero, revisa el monto y la referencia antes de elegir la factura.</p>':'';
     for(const [i,r] of receipts.entries()){
       const el=container.ownerDocument.createElement('fieldset');
       el.dataset.receiptId=r.id;
@@ -16,13 +16,14 @@
       const method=String(r.metodo||'').trim().toLowerCase();
       const selected=method.startsWith('transferencia')||method.startsWith('ach')?'ach':method==='yappy'?'yappy':'';
       el.innerHTML='<legend>Comprobante '+(i+1)+'</legend><div class="receipt-review-body">'
-        +'<label class="receipt-review-select"><input type="checkbox" data-receipt-selected> Incluir en el pago</label>'
-        +'<div class="receipt-review-buttons"><button type="button" class="btn" data-receipt-image>Ver imagen</button><button type="button" class="btn" data-receipt-archive>Archivar</button></div>'
+        +'<label class="receipt-review-select"><input type="checkbox" data-receipt-selected> Usar este comprobante</label>'
+        +'<div class="receipt-review-buttons"><button type="button" class="btn" data-receipt-image>Abrir comprobante</button><button type="button" class="btn" data-receipt-archive>Archivar comprobante</button></div>'
         +'<p class="receipt-review-date">Fecha: '+esc(r.fecha||'no legible')+'</p>'
         +'<div class="receipt-review-fields">'
         +'<label>Monto (USD)<input data-receipt-amount inputmode="decimal" value="'+esc(r.monto??'')+'"></label>'
         +'<label>Método<select data-receipt-method><option value="">Seleccionar</option><option value="ach">Transferencia bancaria</option><option value="yappy">Yappy</option></select></label>'
         +'<label>Referencia bancaria<input data-receipt-reference maxlength="150" value="'+esc(r.referencia||'')+'"></label></div></div>';
+      el.querySelector('[data-receipt-selected]').checked=receipts.length===1;
       el.querySelector('[data-receipt-method]').value=selected;
       el.querySelector('[data-receipt-image]').onclick=()=>onImage(r.id);
       el.querySelector('[data-receipt-archive]').onclick=e=>onArchive(r.id,e.currentTarget);

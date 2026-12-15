@@ -134,14 +134,14 @@
           <aside class="chat-list"><div class="pane-head"><div class="pane-head-row"><h2>Chats</h2><button class="btn" id="nc-open" type="button">+ Nuevo chat</button><span id="chat-unread-count" class="chat-unread-count" aria-live="polite">0 sin leer</span><button class="btn" id="reading-toggle" type="button" aria-pressed="false" aria-label="Activar lectura grande">Aa</button><details class="chat-more-filters"><summary aria-label="Más filtros de conversaciones">⋯</summary><select class="filter" id="filtro-select" aria-label="Filtrar conversaciones"><option>Todas</option><option>Sin leer</option><option>Necesitan humano</option><option>Bruno atendiendo</option></select></details></div><input class="chat-search" id="chat-search" placeholder="Buscar un chat…" aria-label="Buscar cliente"/><div class="chat-filter-tabs" aria-label="Filtrar conversaciones"><button type="button" data-chat-filter-tab="todas" aria-pressed="true">Todas<span class="sr-only"> · </span><span id="chat-total-count" class="sr-only">0</span></button><button type="button" data-chat-filter-tab="sin_leer" aria-pressed="false">Sin leer</button><button type="button" data-chat-filter-tab="humano" aria-pressed="false">Atención</button></div><p class="chat-open-hint">Haz clic o toca un cliente para abrir el chat <span aria-hidden="true">›</span></p></div><button class="unread-notice open-first-unread" id="unread-notice" type="button" hidden></button><div class="chat-load-status" id="chat-load-status" hidden><span role="status" id="chat-load-message"></span><button class="btn" type="button" id="chat-load-retry">Reintentar</button></div><div class="chat-items" id="chat-items">
             <div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:12px">Cargando conversaciones…</div>
           </div><p class="chat-list-legend"><i aria-hidden="true"></i>Los puntos dorados indican chats sin leer.</p></aside>
-          <section class="conversation"><div class="chat-welcome" id="chat-welcome"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 8h30a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H20L7 44V11a3 3 0 0 1 2-3Z"/><circle cx="17" cy="22" r="1"/><circle cx="25" cy="22" r="1"/><circle cx="33" cy="22" r="1"/></svg><h2>¿A quién quieres responder?</h2><p>Elige una conversación de la izquierda para leerla.</p><button class="btn open-first-unread" id="open-first-unread" type="button" hidden>Abrir primer chat sin leer <span aria-hidden="true">→</span></button><small id="chat-welcome-status">Cargando conversaciones…</small></div><header class="conv-head"><div class="conv-person"><button class="mobile-chat-back" id="mobile-chat-back" aria-label="Volver a conversaciones">‹</button><div class="person" id="conv-avatar">—</div><div><b id="conv-name">Selecciona una conversación</b><small><i class="dot"></i><span id="conv-status-line">Elige un chat de la lista</span></small></div></div><div class="conv-actions"><button class="btn chat-editing-done" id="chat-editing-done" type="button" aria-label="Cerrar teclado">Listo</button><div class="chat-actions-wrap"><button class="btn" id="chat-actions-toggle" aria-controls="customer-panel" aria-expanded="false" disabled>Gestionar</button></div><span id="extra-actions" style="display:contents"></span></div></header><aside id="attention-guide" hidden aria-label="Contexto de atención"></aside><div class="messages" id="messages" tabindex="0" aria-label="Historial de la conversación"><div class="day">Selecciona una conversación para ver su historial</div></div><footer class="composer"><details class="internal-assistant" id="bruno-panel"><summary>Consultar a Bruno <small>Privado · solo para el equipo</small></summary><div class="bruno-body"><div class="bruno-shortcuts"><button type="button" data-bruno-prompt="¿Cuánto debe este cliente?">Saldo actual</button><button type="button" data-bruno-prompt="¿Qué paquetes tiene registrados?">Paquetes</button><button type="button" data-bruno-prompt="¿Cuándo fue el último pago?">Último pago</button></div><label for="bruno-question">¿Qué necesitas consultar o responder?</label><textarea id="bruno-question" rows="2" maxlength="2000" placeholder="Pega un tracking o el mensaje del cliente. Ej.: ¿dónde está este paquete?"></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-ask">Consultar</button><button type="button" class="btn" id="bruno-prepare">Preparar respuesta</button></div><p id="bruno-status" role="status" aria-live="polite"></p><div id="bruno-result" hidden><small id="bruno-source"></small><p id="bruno-answer"></p><details class="bruno-sources"><summary>Ver datos consultados</summary><div id="bruno-evidence"></div></details><div id="bruno-draft-section" hidden><label for="bruno-draft">Borrador para revisar antes de enviar</label><textarea id="bruno-draft" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-copy">Copiar</button><button type="button" class="btn" id="bruno-use">Pasar al editor</button></div></div></div></div></details><div class="rewrite-tools"><button type="button" class="btn" id="rewrite-text" aria-describedby="rewrite-help">Corregir texto</button><span id="rewrite-help">Prepara un borrador para que lo revises; no se envía solo.</span></div><section id="rewrite-preview" hidden><label for="rewrite-result">Borrador para revisar · todavía no se envió</label><textarea id="rewrite-result" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="rewrite-use">Usar este borrador</button><button type="button" class="btn" id="rewrite-cancel">Descartar</button></div></section><p id="bruno-reviewed-label" hidden role="status"></p><div class="attach-menu" id="attach-menu"><button class="attach-option" type="button" id="attach-location"><span class="attach-option-icon">⌖</span><span><b>Ubicación del local</b><small>Mapa con el pin confirmado</small></span></button><button class="attach-option" type="button" data-attach-kind="image"><span class="attach-option-icon">▧</span><span><b>Foto</b><small>JPG o PNG</small></span></button><button class="attach-option" type="button" data-attach-kind="document"><span class="attach-option-icon">PDF</span><span><b>Documento</b><small>Archivo PDF</small></span></button></div><div class="attach-preview" id="attach-preview" style="display:none"></div><div class="compose-row"><button class="voice" id="voice" aria-label="Grabar mensaje de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><button class="attach" id="attach-btn" aria-label="Añadir archivo o ubicación" title="Añadir archivo o ubicación" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input type="file" id="attach-image-input" accept="image/jpeg,image/png" style="display:none"/><input type="file" id="attach-pdf-input" accept="application/pdf,.pdf" style="display:none"/><textarea class="compose-input" id="message-input" rows="1" aria-label="Mensaje para el cliente" placeholder="Escribe un mensaje…" disabled></textarea><button class="send" id="send" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9ZM7 12h15"/></svg></button></div><div class="send-feedback" id="send-feedback" role="status" aria-live="polite" hidden><span id="send-feedback-icon" aria-hidden="true"></span><span id="send-feedback-text"></span></div><div class="draft-tools" id="draft-tools" hidden><button type="button" id="draft-select-all">Seleccionar todo</button><button type="button" id="draft-copy">Copiar</button></div><div class="compose-foot"><span id="mode-label">Selecciona una conversación para comenzar</span><span>Enter: nueva línea · Ctrl/⌘ + Enter: enviar</span></div></footer></section>
+          <section class="conversation"><div class="chat-welcome" id="chat-welcome"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 8h30a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H20L7 44V11a3 3 0 0 1 2-3Z"/><circle cx="17" cy="22" r="1"/><circle cx="25" cy="22" r="1"/><circle cx="33" cy="22" r="1"/></svg><h2>¿A quién quieres responder?</h2><p>Elige una conversación de la izquierda para leerla.</p><button class="btn open-first-unread" id="open-first-unread" type="button" hidden>Abrir primer chat sin leer <span aria-hidden="true">→</span></button><small id="chat-welcome-status">Cargando conversaciones…</small></div><header class="conv-head"><div class="conv-person"><button class="mobile-chat-back" id="mobile-chat-back" aria-label="Volver a conversaciones">‹</button><div class="person" id="conv-avatar">—</div><div><b id="conv-name">Selecciona una conversación</b><small><i class="dot"></i><span id="conv-status-line">Elige un chat de la lista</span></small></div></div><div class="conv-actions"><button class="btn chat-editing-done" id="chat-editing-done" type="button" aria-label="Cerrar teclado">Listo</button><div class="chat-actions-wrap"><button class="btn" id="chat-actions-toggle" aria-controls="customer-panel" aria-expanded="false" disabled>Gestionar</button></div><span id="extra-actions" style="display:contents"></span></div></header><aside id="attention-guide" hidden aria-label="Contexto de atención"></aside><div class="messages" id="messages" tabindex="0" aria-label="Historial de la conversación"><div class="day">Selecciona una conversación para ver su historial</div></div><footer class="composer"><details class="internal-assistant" id="bruno-panel"><summary>Consultar a Bruno <small>Privado · solo para el equipo</small></summary><div class="bruno-body"><div class="bruno-shortcuts"><button type="button" data-bruno-prompt="¿Cuánto debe este cliente?">Saldo actual</button><button type="button" data-bruno-prompt="¿Qué paquetes tiene registrados?">Paquetes</button><button type="button" data-bruno-prompt="¿Cuándo fue el último pago?">Último pago</button></div><label for="bruno-question">¿Qué necesitas consultar o responder?</label><textarea id="bruno-question" rows="2" maxlength="2000" placeholder="Pega un tracking o el mensaje del cliente. Ej.: ¿dónde está este paquete?"></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-ask">Consultar</button><button type="button" class="btn" id="bruno-prepare">Preparar respuesta</button></div><p id="bruno-status" role="status" aria-live="polite"></p><div id="bruno-result" hidden><small id="bruno-source"></small><p id="bruno-answer"></p><details class="bruno-sources"><summary>Ver datos consultados</summary><div id="bruno-evidence"></div></details><div id="bruno-draft-section" hidden><label for="bruno-draft">Borrador para revisar antes de enviar</label><textarea id="bruno-draft" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="bruno-copy">Copiar</button><button type="button" class="btn" id="bruno-use">Pasar al editor</button></div></div></div></div></details><section id="rewrite-preview" hidden><label for="rewrite-result">Borrador para revisar · todavía no se envió</label><textarea id="rewrite-result" rows="4" readonly></textarea><div class="bruno-buttons"><button type="button" class="btn" id="rewrite-use">Usar este borrador</button><button type="button" class="btn" id="rewrite-cancel">Descartar</button></div></section><p id="bruno-reviewed-label" hidden role="status"></p><div class="attach-menu" id="attach-menu"><button class="attach-option" type="button" id="attach-location"><span class="attach-option-icon">⌖</span><span><b>Ubicación del local</b><small>Mapa con el pin confirmado</small></span></button><button class="attach-option" type="button" data-attach-kind="image"><span class="attach-option-icon">▧</span><span><b>Foto</b><small>JPG o PNG</small></span></button><button class="attach-option" type="button" data-attach-kind="document"><span class="attach-option-icon">PDF</span><span><b>Documento</b><small>Archivo PDF</small></span></button></div><div class="attach-preview" id="attach-preview" style="display:none"></div><div class="compose-row"><button class="voice" id="voice" aria-label="Grabar mensaje de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><button class="attach" id="attach-btn" aria-label="Añadir archivo o ubicación" title="Añadir archivo o ubicación" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input type="file" id="attach-image-input" accept="image/jpeg,image/png" style="display:none"/><input type="file" id="attach-pdf-input" accept="application/pdf,.pdf" style="display:none"/><textarea class="compose-input" id="message-input" rows="1" spellcheck="true" aria-label="Mensaje para el cliente" placeholder="Escribe un mensaje…" disabled></textarea><button class="send" id="send" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9ZM7 12h15"/></svg></button></div><div class="send-feedback" id="send-feedback" role="status" aria-live="polite" hidden><span id="send-feedback-icon" aria-hidden="true"></span><span id="send-feedback-text"></span></div><div class="draft-tools" id="draft-tools" hidden><button type="button" id="rewrite-text" aria-controls="rewrite-preview">Corregir texto</button><button type="button" id="draft-select-all">Seleccionar todo</button><button type="button" id="draft-copy">Copiar</button></div><div class="compose-foot"><span id="mode-label">Selecciona una conversación para comenzar</span><span>Enter: nueva línea · Ctrl/⌘ + Enter: enviar</span></div></footer></section>
           <aside class="customer" id="customer-panel" aria-labelledby="management-title"><div class="customer-head"><h3 id="management-title">Gestionar conversación</h3><button class="customer-close" id="customer-close" type="button" aria-label="Cerrar panel">×</button></div>
 <div class="profile"><div class="person" id="profile-avatar">—</div><div><h3 id="profile-name">—</h3><p id="profile-code">—</p><span class="risk" id="profile-risk">Sin conversación</span></div></div>
 <div class="management-tabs" role="tablist" aria-label="Gestionar conversación"><button type="button" role="tab" id="tab-cliente" aria-controls="management-cliente" aria-selected="true">Cliente</button><button type="button" role="tab" id="tab-chat" aria-controls="management-chat" aria-selected="false" tabindex="-1">Chat</button></div>
 <section id="management-cliente" role="tabpanel" aria-labelledby="tab-cliente">
 <div class="next-step-card" id="next-step-card"><small>Siguiente paso recomendado</small><b id="next-step-title">Selecciona una conversación</b><p id="next-step-help">Aquí te indicaremos qué hacer primero.</p><button class="btn" id="next-step-action" type="button" disabled>Continuar</button></div>
 <div class="detail-block"><h4>Acciones del cliente</h4><p class="management-hint">Registra o completa una gestión pendiente.</p><div class="management-actions">
-<button class="btn" id="manual-verify" disabled>Verificar cliente</button><button class="btn" id="manual-pickup" disabled>Retiro</button><button class="btn" id="manual-delivery" disabled>Domicilio</button><button class="btn" id="manual-payment" disabled>Pago por comprobar</button></div><div id="manual-case-actions" class="management-actions"></div></div>
+<button class="btn" id="manual-verify" disabled>Verificar cliente</button><button class="btn" id="manual-pickup" disabled>Solicitar retiro</button><button class="btn" id="manual-delivery" disabled>Solicitar domicilio</button><button class="btn" id="manual-payment" disabled>Reportar un pago</button></div><div id="manual-case-actions" class="management-actions"></div></div>
 <details class="detail-block management-details"><summary>Información del cliente</summary><div class="detail"><span>Teléfono</span><b id="profile-phone">—</b></div><div class="detail"><span>Estado</span><b id="profile-estado">—</b></div></details></section>
 <section id="management-chat" role="tabpanel" aria-labelledby="tab-chat" hidden><div class="management-mode"><b id="management-mode-title">Selecciona una conversación</b><p id="management-mode-help">Aquí podrás gestionar quién atiende el chat.</p></div><div class="detail-block"><button class="btn" id="contact-message-pause" type="button" disabled>Pausar mensajes</button><p class="management-hint" id="contact-message-status" role="status">Consulta la preferencia del contacto.</p></div><div class="detail-block"><button class="btn dark management-primary" id="takeover" disabled>Tomar control</button><h4>Acciones de conversación</h4><div class="management-actions" id="chat-actions-menu"><button class="btn" id="resolve" data-chat-action disabled>Marcar como resuelto</button><button class="btn" id="reactivar-chat" data-chat-action disabled>Reactivar conversación</button><button class="btn" id="enviar-propuesta-chat" data-chat-action disabled>Enviar propuesta</button><button class="btn" id="export-chat" data-chat-action title="Descargar una copia anonimizada" disabled>Exportar conversación</button></div></div></section>
 <button class="management-return btn" type="button" id="management-return">Volver a la conversación</button></aside>
@@ -152,7 +152,7 @@
 <article class="card route-launch"><div><h3>Mi ruta</h3><p>Revisa las entregas del día, verifica la carga y abre la navegación.</p></div><button class="btn dark" type="button" data-view="route">Abrir Mi ruta →</button></article>
         <div class="package-kpis"><button type="button" class="card mini-kpi click-card" data-package-filter-link="pickup"><span>Solicitudes de retiro</span><b id="request-pickup">—</b></button><button type="button" class="card mini-kpi click-card" data-package-filter-link="delivery"><span>Domicilios solicitados</span><b id="request-delivery">—</b></button><button type="button" class="card mini-kpi attn click-card" data-package-filter-link="payment"><span>Pagos por confirmar</span><b id="request-payments">—</b></button><button type="button" class="card mini-kpi click-card" data-package-filter-link="ready"><span>Listos para entregar</span><b id="request-ready">—</b></button><article class="card mini-kpi"><span>Total pendiente</span><b id="request-total">—</b></article></div>
         <div class="payment-panel"><article class="card table-card"><div class="table-toolbar"><div><h2>Qué tenemos pendiente</h2><p style="margin:4px 0 0;color:var(--muted);font-size:11px">Selecciona un cliente y completa el siguiente paso.</p></div></div><div class="package-tabs"><button class="package-tab active" data-package-filter="all">Pendientes</button><button class="package-tab" data-package-filter="pickup">Retiros</button><button class="package-tab" data-package-filter="delivery">Domicilios</button><button class="package-tab" data-package-filter="payment">Pagos</button><button class="package-tab" data-package-filter="ready">Listos</button><button class="package-tab" data-package-filter="completed">Entregadas</button></div><label class="request-search">Buscar cliente, teléfono o paquete<input id="request-search" type="search" placeholder="Nombre, teléfono o tracking" autocomplete="off"></label><p id="request-result" class="request-result" role="status"></p><section id="delivery-history" hidden aria-label="Entregas realizadas"></section><div class="request-cards" id="package-rows"><p class="board-empty">Cargando solicitudes…</p></div></article>
-        <aside class="card payment-summary" id="case-summary"><button class="btn case-close" id="case-close" type="button" aria-label="Cerrar detalle de la solicitud">← Volver a la lista</button><h3 id="case-kind">Selecciona una solicitud</h3><div class="receipt"><div class="receipt-icon" id="case-avatar">—</div><b id="case-customer">—</b><p id="case-detail">Abre un caso para ver sus datos</p><div class="proof-state" id="case-proof-state"></div><img class="proof-preview" id="case-proof-img" alt="Comprobante enviado por el cliente"><div style="display:flex;justify-content:center;gap:7px"><button class="proof-btn view-proof" style="display:none">Ampliar comprobante</button><button class="proof-btn open-chat-case" disabled>Abrir conversación</button></div></div><button class="btn" id="case-verify-client" type="button" style="width:100%;margin:10px 0;display:none">Verificar cliente o agencia</button><div class="amount-check case-place"><span>Lugar</span><b id="case-address">—</b></div><section id="delivery-case" class="delivery-case" hidden aria-label="Ficha del domicilio"></section><section class="case-finance" aria-label="Revisión del pago"><h3>Pago y facturas</h3><p class="finance-note">Un comprobante recibido todavía necesita validación. Revisa el ingreso y las facturas antes de registrarlo.</p><div class="amount-check"><span>Saldo en facturación</span><b id="case-amount">—</b></div><div class="amount-check"><span>Importe del comprobante · no es saldo</span><b id="case-reported">—</b></div><div class="amount-check"><span>Método / fecha</span><b id="case-method">—</b></div><div class="case-reference"><label for="case-reference">Referencia del comprobante</label><input id="case-reference" type="text" maxlength="150" placeholder="Escribe la referencia verificada si falta"><button class="btn" type="button" id="case-copy-reference" disabled>Copiar referencia</button><p id="case-copy-status" role="status"></p></div><div id="case-receipts" hidden></div><div id="case-invoice-field"><h4 style="margin:14px 0 6px">Aplicar a una o varias facturas</h4><p style="font-size:12px;color:var(--muted)">Selecciona solo las facturas de este comprobante. Puedes editar el importe para registrar un abono.</p><div id="case-invoice"></div></div><div class="invoice-detail" id="case-invoice-detail"></div><div class="reconciliation issue" id="case-difference">Selecciona una solicitud para comparar los datos.</div><div class="amount-check"><span>Estado del pago</span><b id="case-payment">—</b></div><div id="case-review-actions" style="display:none;margin:12px 0"><p style="font-size:12px;color:var(--muted)">Si no puedes confirmar el ingreso, deja una nota interna. El saldo seguirá pendiente.</p><button class="btn receipt-review-action" type="button" data-review="pago_no_recibido">Pago no recibido</button> <button class="btn receipt-review-action" type="button" data-review="comprobante_incorrecto">Comprobante incorrecto</button><button class="btn receipt-review-action" type="button" data-review="comprobante_anterior">Archivar comprobante anterior</button><button class="btn receipt-review-action" type="button" data-review="excedente_por_revisar">Dejar excedente en revisión</button></div><div id="case-review-history" style="font-size:12px;line-height:1.5"></div></section><h4 style="font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 8px">Pasos para completar el caso</h4><div id="case-flow-guide" style="font-size:11px;line-height:1.5;color:var(--muted);background:#f7f5ef;border-radius:10px;padding:10px;margin-bottom:9px">Comprueba el ingreso en Yappy o en el banco y compáralo con la factura. La imagen por sí sola no confirma el pago.</div><button class="btn workflow-action" data-action="confirmar_pago" style="width:100%;text-align:left;margin-bottom:7px" disabled>1. Revisar comprobante y registrar pago</button><button class="btn workflow-action" data-action="preparar" style="width:100%;text-align:left;margin-bottom:7px" disabled>2. Confirmar paquetes listos</button><button class="btn workflow-action" data-action="coordinar" id="coordinate-action" style="width:100%;text-align:left;margin-bottom:7px;display:none" disabled>3. Confirmar domicilio coordinado</button><button class="confirm-btn workflow-action" data-action="entregar" style="width:100%;padding:11px" disabled>3. Confirmar entrega al cliente</button><button type="button" class="btn workflow-action" data-action="archivar_entrega_anterior" hidden>Ya se entregó antes</button><p id="case-help" style="font-size:10px;color:var(--muted);line-height:1.5;margin:11px 0 0">Al registrar el pago, el saldo se actualiza también en facturación y en la página web.</p></aside></div>
+        <aside class="card payment-summary" id="case-summary"><button class="btn case-close" id="case-close" type="button" aria-label="Cerrar detalle de la solicitud">← Volver a la lista</button><h3 id="case-kind">Selecciona una solicitud</h3><div class="receipt"><div class="receipt-icon" id="case-avatar">—</div><b id="case-customer">—</b><p id="case-detail">Abre un caso para ver sus datos</p><div class="proof-state" id="case-proof-state"></div><img class="proof-preview" id="case-proof-img" alt="Comprobante enviado por el cliente"><div style="display:flex;justify-content:center;gap:7px"><button class="proof-btn view-proof" style="display:none">Ampliar comprobante</button><button class="proof-btn open-chat-case" disabled>Abrir conversación</button></div></div><button class="btn" id="case-verify-client" type="button" style="width:100%;margin:10px 0;display:none">Verificar cliente o agencia</button><div class="amount-check case-place"><span>Lugar</span><b id="case-address">—</b></div><details class="case-finance" id="case-finance"><summary>Pago y factura</summary><p class="finance-note">Primero busca el ingreso en Yappy o en el banco. Después elige la factura y registra el pago.</p><div class="amount-check"><span>Saldo en facturación</span><b id="case-amount">—</b></div><div class="amount-check"><span>Importe del comprobante · no es saldo</span><b id="case-reported">—</b></div><div class="amount-check"><span>Método / fecha</span><b id="case-method">—</b></div><div class="case-reference"><label for="case-reference">Referencia del comprobante</label><input id="case-reference" type="text" maxlength="150" placeholder="Escribe la referencia verificada si falta"><button class="btn" type="button" id="case-copy-reference" disabled>Copiar referencia</button><p id="case-copy-status" role="status"></p></div><div id="case-receipts" hidden></div><div id="case-invoice-field"><h4 style="margin:14px 0 6px">Aplicar a una o varias facturas</h4><p style="font-size:12px;color:var(--muted)">Selecciona solo las facturas de este comprobante. Puedes editar el importe para registrar un abono.</p><div id="case-invoice"></div></div><div class="invoice-detail" id="case-invoice-detail"></div><div class="reconciliation issue" id="case-difference">Selecciona una solicitud para comparar los datos.</div><div class="amount-check"><span>Estado del pago</span><b id="case-payment">—</b></div><details id="case-review-actions" style="display:none;margin:12px 0"><summary>Hay un problema con el comprobante</summary><p style="font-size:12px;color:var(--muted)">Si no puedes confirmar el ingreso, deja una nota interna. El saldo seguirá pendiente.</p><button class="btn receipt-review-action" type="button" data-review="pago_no_recibido">Pago no recibido</button> <button class="btn receipt-review-action" type="button" data-review="comprobante_incorrecto">Comprobante incorrecto</button><button class="btn receipt-review-action" type="button" data-review="comprobante_anterior">Archivar comprobante anterior</button><button class="btn receipt-review-action" type="button" data-review="excedente_por_revisar">Dejar excedente en revisión</button></details><div id="case-review-history" style="font-size:12px;line-height:1.5"></div></details><section id="delivery-case" class="delivery-case" hidden aria-label="Ficha del domicilio"></section><h4 style="margin:18px 0 8px">Qué hacer ahora</h4><div id="case-flow-guide" style="font-size:11px;line-height:1.5;color:var(--muted);background:#f7f5ef;border-radius:10px;padding:10px;margin-bottom:9px">Comprueba el ingreso en Yappy o en el banco y compáralo con la factura. La imagen por sí sola no confirma el pago.</div><button class="btn workflow-action" data-action="confirmar_pago" style="width:100%;text-align:left;margin-bottom:7px" disabled>1. Revisar comprobante y registrar pago</button><button class="btn workflow-action" data-action="preparar" style="width:100%;text-align:left;margin-bottom:7px" disabled>2. Confirmar paquetes listos</button><button class="btn workflow-action" data-action="coordinar" id="coordinate-action" style="width:100%;text-align:left;margin-bottom:7px;display:none" disabled>3. Confirmar domicilio coordinado</button><button class="confirm-btn workflow-action" data-action="entregar" style="width:100%;padding:11px" disabled>3. Confirmar entrega al cliente</button><button type="button" class="btn workflow-action" data-action="archivar_entrega_anterior" hidden>Ya se entregó antes</button><p id="case-help" style="font-size:10px;color:var(--muted);line-height:1.5;margin:11px 0 0">Al registrar el pago, el saldo se actualiza también en facturación y en la página web.</p></aside></div>
       </section>
 
       <section class="view" id="route"><button class="btn" type="button" data-view="packages">← Volver a Solicitudes</button><div id="driver-route"></div></section>
@@ -249,7 +249,7 @@
   <script src="/static/panel-personalization.js"></script>
   <script src="/static/driver-route.js?v=1.6.21-location"></script>
   <link rel="stylesheet" href="/static/driver-route.css?v=1.6.21">
-  <script src="/static/delivery-case.js?v=1.6.21-location"></script>
+  <script src="/static/delivery-case.js?v=1.6.21-simple"></script>
 <script src="/static/delivery-history.js?v=1.6.21"></script>
 <script src="/static/payment-allocation.js?v=1.6.21"></script>
 <script src="/static/panel-mobile-layout.js?v=1.6.21"></script>
@@ -266,7 +266,7 @@
   <script src="/static/chat-location.js?v=1.6.21"></script>
   <script src="/static/opportunity-drag.js?v=1.6.21"></script>
   <script src="/static/internal-assistant.js?v=1.6.21"></script>
-  <script src="/static/receipt-review.js?v=2"></script>
+  <script src="/static/receipt-review.js?v=3"></script>
   <script src="/static/alert-management.js?v=delivery-queues-1"></script>
   <script src="/static/team-tools.js?v=1.6.21"></script>
   <script>
@@ -660,11 +660,12 @@
         return;
       }
       if(boton.dataset.action!=='caso'||!telActivo)return;
+      const telefono=telActivo,tipo=boton.dataset.caseType;
       boton.disabled=true;boton.textContent='Abriendo…';
       await cargarSolicitudes();
-      const tipo=boton.dataset.caseType;
-      const caso=solicitudes.find(s=>String(s.telefono)===String(telActivo)&&s.tipo===tipo);
-      showView('packages');
+      if(telActivo!==telefono)return;
+      const caso=solicitudes.find(s=>String(s.telefono)===String(telefono)&&s.tipo===tipo);
+      if(caso)showView('packages',false);
       if(caso)seleccionarSolicitud(caso.telefono,caso.tipo);
       else say('El caso ya no está pendiente. Se actualizó la lista.');
       const conv=convs.find(c=>c.telefono===telActivo);
@@ -745,7 +746,7 @@
         catch(e){say(e.message||'No se pudo cancelar');btn.disabled=false}
       }));
 
-      const enControl=!!modoControl[conv.telefono];
+      const enControl=!!conv.atencion_humana_directa;
       const operador=conv.atencion_humana_por||null;
       const esMio=enControl&&operador===usuarioActual;
       const esAjeno=enControl&&!esMio;
@@ -760,7 +761,8 @@
       document.querySelector('.management-mode').classList.toggle('human',enControl);
       const puedeResponder=!esAjeno;
       document.getElementById('message-input').disabled=!puedeResponder;
-      document.getElementById('send').disabled=!puedeResponder||enviosTextoEnCurso.has(telActivo);
+      document.getElementById('send').disabled=!puedeResponder||enviosTextoEnCurso.has(telActivo)||enviosArchivoEnCurso.has(telActivo);
+      document.getElementById('attach-btn').disabled=!puedeResponder||enviosArchivoEnCurso.has(telActivo);
       document.getElementById('message-input').readOnly=enviosTextoEnCurso.has(telActivo);
       voice.disabled=!puedeResponder||!navigator.mediaDevices||typeof MediaRecorder==='undefined';
 
@@ -834,7 +836,7 @@
       overlay.addEventListener('click',e=>{if(e.target===overlay)cerrarModal(overlay.id)});
     });
 
-    let accionOperacionManual=null;
+    let accionOperacionManual=null,telefonoOperacionManual=null;
     let telefonoVerificacionManual=null;
     async function enviarOperacionManual(body,confirmarReemplazo=false,telefonoObjetivo=telActivo){
       if(!telefonoObjetivo)return null;
@@ -868,10 +870,11 @@
     function abrirOperacionManual(accion){
       if(!telActivo)return;
       const conv=convs.find(c=>c.telefono===telActivo);
-      if(accion!=='pago_por_comprobar'&&!conv?.codigo_cliente_verificado){say('Primero verifica al cliente o agencia');abrirModal('modal-verificar-manual');return}
+      if(accion!=='pago_por_comprobar'&&!conv?.codigo_cliente_verificado){say('Primero verifica al cliente o agencia');document.getElementById('manual-verify').click();return}
       accionOperacionManual=accion;
+      telefonoOperacionManual=telActivo;
       const esDomicilio=accion==='crear_domicilio',esPago=accion==='pago_por_comprobar';
-      document.getElementById('manual-operation-title').textContent=esDomicilio?'Crear domicilio manual':esPago?'Enviar pago a revisión':'Crear retiro manual';
+      document.getElementById('manual-operation-title').textContent=esDomicilio?'Solicitar domicilio':esPago?'Reportar un pago':'Solicitar retiro';
       document.getElementById('manual-operation-help').textContent=esDomicilio?'El caso quedará pendiente. No podrá prepararse ni coordinarse hasta que la factura esté pagada.':esPago?'Crea un caso de revisión. Si no sabes el monto, puedes dejarlo vacío y completarlo después.':'Se usarán los paquetes que la base de datos marque como notificados.';
       document.getElementById('manual-address-field').style.display=esDomicilio?'block':'none';
       document.getElementById('manual-payment-fields').style.display=esPago?'block':'none';
@@ -885,7 +888,7 @@
     document.getElementById('manual-operation-cancel').addEventListener('click',()=>cerrarModal('modal-operacion-manual'));
     document.getElementById('manual-operation-save').addEventListener('click',async()=>{
       if(!accionOperacionManual)return;
-      const body={accion:accionOperacionManual};
+      const telefono=telefonoOperacionManual,body={accion:accionOperacionManual};
       if(accionOperacionManual==='crear_domicilio'){
         body.direccion=document.getElementById('manual-address').value.trim();
         if(!body.direccion){say('Escribe la dirección exacta');return}
@@ -896,7 +899,21 @@
         body.referencia=document.getElementById('manual-reference').value.trim();
       }
       const btn=document.getElementById('manual-operation-save');btn.disabled=true;btn.textContent='Guardando…';
-      try{const datos=await enviarOperacionManual(body);if(datos){cerrarModal('modal-operacion-manual');say(accionOperacionManual==='crear_retiro'?'Retiro creado':accionOperacionManual==='crear_domicilio'?'Domicilio creado y pendiente de pago':'Pago enviado a revisión')}}
+      try{
+        const datos=await enviarOperacionManual(body,false,telefono);
+        if(datos){
+          cerrarModal('modal-operacion-manual');
+          const tipo={crear_retiro:'retiro',crear_domicilio:'domicilio',pago_por_comprobar:'pago'}[body.accion];
+          const caso=solicitudes.find(s=>String(s.telefono)===String(telefono)&&s.tipo===tipo)
+            ||(tipo==='pago'&&solicitudes.find(s=>String(s.telefono)===String(telefono)&&s.pago_reportado&&!s.pago_confirmado));
+          if(caso&&telActivo===telefono){
+            cerrarPanelCliente();
+            showView('packages',false);
+            seleccionarSolicitud(caso.telefono,caso.tipo);
+          }
+          say(tipo==='retiro'?'Retiro solicitado':tipo==='domicilio'?'Domicilio solicitado':'Pago enviado a revisión');
+        }
+      }
       catch(e){say(e.message||'No se pudo crear el caso')}
       finally{btn.disabled=false;btn.textContent='Crear caso'}
     });
@@ -1152,22 +1169,31 @@
       accionSimple(telActivo,'/panel/atender/','Conversación marcada como atendida');
     });
 
+    const controlesEnCurso=new Set();
     document.getElementById('takeover').addEventListener('click',async()=>{
       if(!telActivo)return;
-      const actual=convs.find(c=>c.telefono===telActivo);
-      if(!actual)return;
+      const telefono=telActivo;
+      const session=creds;
+      const actual=convs.find(c=>c.telefono===telefono);
+      if(!actual||controlesEnCurso.has(telefono))return;
       const activa=!!actual.atencion_humana_directa;
       const esMia=activa&&actual.atencion_humana_por===usuarioActual;
       const transferir=activa&&!esMia;
       if(transferir&&!window.confirm('Esta conversación la atiende '+(actual.atencion_humana_por||'otro operador')+'. ¿Quieres transferirla a tu usuario?'))return;
       const activar=!esMia;
+      controlesEnCurso.add(telefono);
       try{
-        const r=await apiPost(`/panel/control/${telActivo}`,{accion:activar?'tomar':'devolver',forzar:transferir});
+        const r=await apiPost(`/panel/control/${telefono}`,{accion:activar?'tomar':'devolver',forzar:transferir});
         if(r.ok){
           const respuesta=await r.json();
-          modoControl[telActivo]=activar;
-          if(actual)actual.atencion_humana_directa=activar;
-          if(actual){actual.atencion_humana_por=activar?respuesta.operador:null;actual.atencion_humana_desde=activar?new Date().toISOString():null}
+          if(creds!==session)return;
+          modoControl[telefono]=activar;
+          const actualizado=convs.find(c=>c.telefono===telefono);
+          if(actualizado){
+            actualizado.atencion_humana_directa=activar;
+            actualizado.atencion_humana_por=activar?respuesta.operador:null;
+            actualizado.atencion_humana_desde=activar?new Date().toISOString():null;
+          }
           renderLista(convs);
           const conv=convs.find(c=>c.telefono===telActivo);
           actualizarEncabezadoChat(conv);
@@ -1178,8 +1204,10 @@
           say(detalle);
         }
       }catch(e){say('Error de conexión')}
+      finally{controlesEnCurso.delete(telefono)}
     });
 
+    const enviosArchivoEnCurso=new Set();
     const enviosTextoEnCurso=new Set(),intentosEnvioTexto=new Map(),estadosEnvio=new Map();
     function estadoEnvio(telefono,tipo,texto){estadosEnvio.set(telefono,{tipo,texto});if(telActivo===telefono)pintarEstadoEnvio()}
     function pintarEstadoEnvio(){
@@ -1277,28 +1305,45 @@
       mostrarPreviewArchivo();
     }
     async function enviarArchivoSeleccionado(){
-      if(!telActivo||!archivoSeleccionado)return;
+      const telefono=telActivo,archivo=archivoSeleccionado,session=creds;
+      const input=document.getElementById('message-input');
+      if(!telefono||!archivo||input.disabled||input.readOnly||enviosArchivoEnCurso.has(telefono))return;
+      enviosArchivoEnCurso.add(telefono);
       const form=new FormData();
-      form.append('archivo',archivoSeleccionado);
+      form.append('archivo',archivo);
       form.append('tipo',tipoArchivoSeleccionado);
       const btnSend=document.getElementById('send');
       btnSend.disabled=true;attachBtn.disabled=true;
       say('Enviando archivo…');
       try{
-        const r=await apiRequest(`/panel/enviar-archivo/${telActivo}`,{method:'POST',body:form});
+        const r=await apiRequest(`/panel/enviar-archivo/${telefono}`,{method:'POST',body:form});
         let datos=null;try{datos=await r.json()}catch(e){}
         if(r.ok&&datos&&datos.ok){
+          if(creds!==session)return;
           say('Archivo enviado');
-          cancelarArchivoSeleccionado();
-          try{const rh=await apiGet(`/panel/conversacion/${telActivo}`);if(rh.ok)renderMensajes((await rh.json()).historial)}catch(e){}
-          recargarConversaciones();
+          if(telActivo===telefono&&archivoSeleccionado===archivo)cancelarArchivoSeleccionado();
+          try{
+            const rh=await apiGet(`/panel/conversacion/${telefono}`);
+            if(rh.ok){
+              const {historial}=await rh.json();
+              if(creds===session&&telActivo===telefono)renderMensajes(historial);
+            }
+          }catch(e){}
+          if(creds===session)recargarConversaciones();
         }else{
           say((datos&&(datos.motivo||datos.detail))||'No se pudo enviar el archivo');
         }
       }catch(e){say('Error de conexión')}
-      btnSend.disabled=!telActivo;attachBtn.disabled=!telActivo;
+      finally{
+        enviosArchivoEnCurso.delete(telefono);
+        if(creds===session&&telActivo===telefono){
+          btnSend.disabled=input.disabled||enviosTextoEnCurso.has(telefono);
+          attachBtn.disabled=input.disabled;
+        }
+      }
     }
     async function manejarEnvio(){
+      if(enviosArchivoEnCurso.has(telActivo))return;
       if(archivoSeleccionado)await enviarArchivoSeleccionado();
       else await enviarMensaje();
     }
@@ -1617,7 +1662,7 @@
       const s=solicitudActiva,caja=document.getElementById('case-difference');
       const varios=!!s.comprobantes?.length, recibos=recibosSeleccionados(), asignaciones=asignacionesPagoActual();
       const validacion=CubicoPaymentAllocation.validate(asignaciones,s.facturas_pendientes||[],varios?recibos.total:s.monto_reportado);
-      const errorRecibos=varios&&(!recibos.valid?'Selecciona los comprobantes y completa monto, método y referencia de cada uno.':recibos.selected.length>1&&asignaciones.length!==1?'Aplica los comprobantes seleccionados a una sola factura.':'');
+      const errorRecibos=varios&&(!recibos.valid?'Marca el comprobante que verificaste y revisa su monto, método y referencia.':recibos.selected.length>1&&asignaciones.length!==1?'Aplica los comprobantes seleccionados a una sola factura.':'');
       let mensaje=validacion.error||'Distribución completa. Confirma que recibiste el dinero y que corresponde a estas facturas.';
       if(s.requiere_verificacion)mensaje='Verifica primero el cliente de esta conversación.';
       else if(s.requiere_factura)mensaje='No hay una factura asociada. Revisa facturación antes de confirmar.';
@@ -1626,7 +1671,7 @@
       else if(s.pago_confirmado)mensaje='Este comprobante ya fue procesado. No se vuelve a descontar del saldo actual.';
       caja.textContent=errorRecibos||mensaje;caja.classList.toggle('issue',!validacion.valid&&!s.pago_confirmado_sistema||s.pago_confirmado);
       const boton=document.querySelector('[data-action="confirmar_pago"]');
-      boton.textContent=s.pago_confirmado_sistema?'1. Marcar comprobante como revisado':'1. Confirmar pago y distribución';
+      boton.textContent=s.pago_confirmado_sistema?'Marcar comprobante como revisado':'Registrar pago';
       boton.disabled=!!errorRecibos||(varios&&s.pago_confirmado_sistema)||(s.paquetes_pagados_sistema&&!s.pago_confirmado_sistema)||s.pago_confirmado||!s.pago_reportado||s.requiere_verificacion||s.requiere_factura||(!s.pago_confirmado_sistema&&!validacion.valid);
     }
 
@@ -1680,6 +1725,8 @@
       document.getElementById('case-copy-status').textContent='';
       const facturas=s.facturas_pendientes||[];
       campoReferencia.disabled=!!s.comprobantes?.length;
+      campoReferencia.closest('.case-reference').style.display=s.comprobantes?.length?'none':'';
+      document.getElementById('case-review-actions').open=false;
       document.querySelector('[data-review="comprobante_anterior"]').hidden=!!s.comprobantes?.length;
       CubicoReceiptReview.render(document.getElementById('case-receipts'),s.comprobantes||[],esc,
         ()=>refrescarDistribucion(s),async id=>{await cargarComprobanteCaso(s,id);if(solicitudActiva===s&&urlComprobanteCaso)ampliarImagen(urlComprobanteCaso)},(id,btn)=>quitarReciboCaso(s,id,btn));
@@ -1692,16 +1739,29 @@
       document.querySelector('.open-chat-case').disabled=false;
       document.getElementById('case-verify-client').style.display=s.requiere_verificacion?'block':'none';
       const soloPago=s.tipo==='pago',preparar=document.querySelector('[data-action="preparar"]'),entregar=document.querySelector('[data-action="entregar"]');
-      document.getElementById('case-flow-guide').textContent=soloPago?'Compara el comprobante con la factura y registra el pago. Este caso se cerrará al terminar.':s.tipo==='domicilio'?'Compara y registra el pago; luego prepara los paquetes, coordina el domicilio y confirma la entrega.':'Compara y registra el pago; luego prepara los paquetes y confirma que fueron entregados en la sucursal.';
-      preparar.textContent='2. Confirmar paquetes listos';
-      entregar.textContent='✓ Marcar como entregado';
-      document.querySelector('[data-action=archivar_entrega_anterior]').hidden=s.tipo==='pago'||!s.token_entrega;
-      preparar.style.display=soloPago?'none':'block';entregar.style.display=soloPago?'none':'block';
-      preparar.disabled=soloPago||s.requiere_verificacion||s.requiere_factura||!s.pago_resuelto||s.paquetes_preparados;
+      const bloqueado=s.requiere_verificacion||s.requiere_factura;
+      const revisarPago=soloPago||!s.pago_resuelto||(s.pago_confirmado_sistema&&s.pago_reportado&&!s.pago_confirmado);
+      document.getElementById('case-finance').open=revisarPago&&!bloqueado;
+      const paso=bloqueado?'':revisarPago?'pago':!s.paquetes_preparados?'preparar':s.tipo==='domicilio'&&!s.domicilio_coordinado?'coordinar':'entregar';
       const coord=document.getElementById('coordinate-action');
-      coord.style.display=s.tipo==='domicilio'?'block':'none';
-      coord.disabled=!!fichaDomicilioUI?.hasUnsaved()||s.requiere_verificacion||s.requiere_factura||!s.pago_resuelto||!s.paquetes_preparados||s.domicilio_coordinado||!s.ficha_domicilio?.listo_para_coordinar;
-      entregar.disabled=soloPago||s.requiere_verificacion||s.requiere_factura||!s.paquetes_preparados||(s.tipo==='domicilio'&&!s.domicilio_coordinado);
+      const botonPago=document.querySelector('[data-action="confirmar_pago"]');
+      botonPago.style.display=paso==='pago'&&s.pago_reportado&&!s.pago_confirmado?'block':'none';
+      preparar.style.display=paso==='preparar'?'block':'none';
+      coord.style.display=paso==='coordinar'?'block':'none';
+      entregar.style.display=paso==='entregar'?'block':'none';
+      preparar.textContent='Marcar paquetes listos';
+      coord.textContent='Marcar domicilio coordinado';
+      entregar.textContent=s.tipo==='retiro'?'Confirmar retiro del cliente':'Confirmar entrega a domicilio';
+      preparar.disabled=paso!=='preparar';
+      coord.disabled=paso!=='coordinar'||!!fichaDomicilioUI?.hasUnsaved()||!s.ficha_domicilio?.listo_para_coordinar;
+      entregar.disabled=paso!=='entregar';
+      document.querySelector('[data-action=archivar_entrega_anterior]').hidden=soloPago||!s.token_entrega;
+      document.getElementById('case-flow-guide').textContent=s.requiere_verificacion?'Verifica el código del cliente para continuar.':
+        s.requiere_factura?'Pide a facturación que asocie la factura para continuar.':
+        paso==='pago'?s.pago_reportado?'Comprueba el ingreso y revisa la factura.':'Espera el comprobante del cliente.':
+        paso==='preparar'?'Busca los paquetes y márcalos cuando estén listos.':
+        paso==='coordinar'?'Guarda la dirección y la fecha de entrega. Luego marca el domicilio como coordinado.':
+        s.tipo==='retiro'?'Confirma cuando el cliente tenga los paquetes.':'Confirma cuando el cliente haya recibido los paquetes.';
       actualizarComparacionPago();cargarComprobanteCaso(s);
       if(window.innerWidth<=760)document.getElementById('case-summary').scrollIntoView({behavior:'smooth',block:'start'});
     }
@@ -1750,7 +1810,7 @@
 
     document.getElementById('case-proof-img').addEventListener('click',()=>ampliarImagen(urlComprobanteCaso));
     document.querySelector('.view-proof').addEventListener('click',()=>ampliarImagen(urlComprobanteCaso));
-    document.querySelectorAll('.workflow-action').forEach(btn=>btn.addEventListener('click',async()=>{if(!solicitudActiva)return;if(btn.dataset.action==='coordinar'&&fichaDomicilioUI?.hasUnsaved()){say('Guarda o descarta los cambios de la ficha antes de coordinar');return}if(btn.dataset.action==='archivar_entrega_anterior'&&!window.confirm('¿'+solicitudActiva.nombre+' ya recibió estos paquetes?\n'+(solicitudActiva.paquetes||'')+'\nEsto saca la solicitud de pendientes sin registrar pagos.'))return;if(btn.dataset.action==='entregar'&&!window.confirm('¿Confirmas que entregaste estos paquetes a '+solicitudActiva.nombre+'?\n'+(solicitudActiva.paquetes||'')+'\nSe guardarán tu usuario, fecha y hora. No se envía un mensaje al cliente.'))return;if(btn.dataset.action==='confirmar_pago'){const distribucion=asignacionesPagoActual().map(a=>a.factura_codigo+': $'+Number(String(a.monto).replace(',','.')).toFixed(2)).join(' · ');const texto=solicitudActiva.pago_confirmado_sistema?'La cuenta ya figura al día. Se archivará este comprobante sin crear otro pago. ¿Confirmas que corresponde a un pago ya registrado?':`Registrar $${Number(solicitudActiva.comprobantes?.length?recibosSeleccionados().total:solicitudActiva.monto_reportado).toFixed(2)} en ${distribucion||'las facturas seleccionadas'}.\n\nLa foto no confirma el ingreso. ¿Has comprobado en Yappy o en el banco que recibiste este dinero y que corresponde a este cliente y factura?`;if(!window.confirm(texto))return}btn.disabled=true;const telefono=solicitudActiva.telefono,tipo=solicitudActiva.tipo;try{const body={accion:btn.dataset.action,tipo};if(['entregar','archivar_entrega_anterior'].includes(btn.dataset.action))body.entrega_token=solicitudActiva.token_entrega;if(btn.dataset.action==='coordinar')body.ficha_token=solicitudActiva.ficha_domicilio?.token;if(btn.dataset.action==='confirmar_pago'){body.asignaciones=asignacionesPagoActual();body.comprobante_media_id=solicitudActiva.comprobante_media_id;body.referencia=document.getElementById('case-reference').value.trim();if(solicitudActiva.comprobantes?.length){body.accion='aprobar_comprobantes';body.comprobantes=recibosSeleccionados().selected;}}const r=await apiPost(`/panel/solicitud/${telefono}/estado`,body);if(!r.ok){let detalle='No se pudo completar';try{detalle=(await r.json()).detail||detalle}catch(e){}throw Error(detalle)}const respuesta=await r.json();const mensajesAccion={confirmar_pago:respuesta.pago?'Pago registrado; el saldo de facturación fue actualizado':'Comprobante revisado; no se registró un pago duplicado',preparar:'Paquetes marcados como listos',coordinar:'Domicilio marcado como coordinado',entregar:'Entrega completada; el caso quedó cerrado'};say(mensajesAccion[btn.dataset.action]||'Estado actualizado');await Promise.all([cargarSolicitudes(),cargarResumen(),recargarConversaciones()]);const nueva=solicitudes.find(s=>s.telefono===telefono&&s.tipo===tipo);if(nueva)seleccionarSolicitud(nueva.telefono,nueva.tipo);else{solicitudActiva=null;document.querySelector('.payment-panel').classList.remove('has-case');
+    document.querySelectorAll('.workflow-action').forEach(btn=>btn.addEventListener('click',async()=>{if(!solicitudActiva)return;if(btn.dataset.action==='coordinar'&&fichaDomicilioUI?.hasUnsaved()){say('Guarda o descarta los cambios de la ficha antes de coordinar');return}if(btn.dataset.action==='archivar_entrega_anterior'&&!window.confirm('¿'+solicitudActiva.nombre+' ya recibió estos paquetes?\n'+(solicitudActiva.paquetes||'')+'\nEsto saca la solicitud de pendientes sin registrar pagos.'))return;if(btn.dataset.action==='entregar'&&!window.confirm('¿Confirmas que entregaste estos paquetes a '+solicitudActiva.nombre+'?\n'+(solicitudActiva.paquetes||'')+'\nSe guardarán tu usuario, fecha y hora. No se envía un mensaje al cliente.'))return;if(btn.dataset.action==='confirmar_pago'){const distribucion=asignacionesPagoActual().map(a=>a.factura_codigo+': $'+Number(String(a.monto).replace(',','.')).toFixed(2)).join(' · ');const texto=solicitudActiva.pago_confirmado_sistema?'La cuenta ya figura al día. Se archivará este comprobante sin crear otro pago. ¿Confirmas que corresponde a un pago ya registrado?':`Registrar $${Number(solicitudActiva.comprobantes?.length?recibosSeleccionados().total:solicitudActiva.monto_reportado).toFixed(2)} en ${distribucion||'las facturas seleccionadas'}.\n\nLa foto no confirma el ingreso. ¿Has comprobado en Yappy o en el banco que recibiste este dinero y que corresponde a este cliente y factura?`;if(!window.confirm(texto))return}btn.disabled=true;const caso=solicitudActiva,{telefono,tipo}=caso;try{const body={accion:btn.dataset.action,tipo};if(['entregar','archivar_entrega_anterior'].includes(btn.dataset.action))body.entrega_token=solicitudActiva.token_entrega;if(btn.dataset.action==='coordinar')body.ficha_token=solicitudActiva.ficha_domicilio?.token;if(btn.dataset.action==='confirmar_pago'){body.asignaciones=asignacionesPagoActual();body.comprobante_media_id=solicitudActiva.comprobante_media_id;body.referencia=document.getElementById('case-reference').value.trim();if(solicitudActiva.comprobantes?.length){body.accion='aprobar_comprobantes';body.comprobantes=recibosSeleccionados().selected;}}const r=await apiPost(`/panel/solicitud/${telefono}/estado`,body);if(!r.ok){let detalle='No se pudo completar';try{detalle=(await r.json()).detail||detalle}catch(e){}throw Error(detalle)}const respuesta=await r.json();const mensajesAccion={confirmar_pago:respuesta.pago?'Pago registrado; el saldo de facturación fue actualizado':'Comprobante revisado; no se registró un pago duplicado',preparar:'Paquetes marcados como listos',coordinar:'Domicilio marcado como coordinado',entregar:'Entrega completada; el caso quedó cerrado'};say(mensajesAccion[btn.dataset.action]||'Estado actualizado');await Promise.all([cargarSolicitudes(),cargarResumen(),recargarConversaciones()]);if(solicitudActiva!==caso)return;const nueva=solicitudes.find(s=>s.telefono===telefono&&s.tipo===tipo);if(nueva)seleccionarSolicitud(nueva.telefono,nueva.tipo);else{solicitudActiva=null;document.querySelector('.payment-panel').classList.remove('has-case');
       document.getElementById('case-kind').textContent='Caso completado';document.getElementById('case-detail').textContent='La solicitud salió de la cola pendiente'}}catch(e){say(e.message||'Error de conexión');btn.disabled=false}}));
 
     function dibujarGrafica(svgId,dias){
