@@ -1,24 +1,52 @@
 (function(root){
  'use strict';
- let epoch=0,busy=false,preview=null,options;
- const assisted=new Map(),$=id=>root.document.getElementById(id);
- function reset(){epoch++;busy=false;preview=null;if($('rewrite-preview'))$('rewrite-preview').hidden=true;if($('rewrite-text'))$('rewrite-text').disabled=false}
- function init(config){options=config;
-  $('rewrite-text').onclick=async()=>{if(busy)return;const phone=config.getPhone(),input=config.getInput(),original=input.value;if(!phone||input.disabled||input.readOnly||!original.trim()){config.notify('Escribe primero el mensaje que quieres mejorar.');return}
-   const token=++epoch,session=config.getSession();busy=true;$('rewrite-text').disabled=true;$('rewrite-preview').hidden=true;config.notify('Preparando borrador. No se está enviando ningún mensaje.');
-   try{const r=await config.request(phone,{mensaje:original});let result={};try{result=await r.json()}catch(e){}if(token!==epoch||phone!==config.getPhone()||session!==config.getSession())return;
-    if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:'No se pudo mejorar el texto.');
-    if(result.telefono!==phone||result.enviado!==false||typeof result.borrador!=='string')throw Error('El borrador no corresponde al chat actual.');
-    preview={phone,original,text:result.borrador};$('rewrite-result').value=result.borrador;$('rewrite-preview').hidden=false;
-   }catch(e){if(token===epoch)config.notify(e.message||'No se pudo mejorar. Tu texto se conserva.')}finally{if(token===epoch){busy=false;$('rewrite-text').disabled=false}}
-  };
-  $('rewrite-use').onclick=()=>{const p=preview,input=config.getInput();if(!p||config.getPhone()!==p.phone)return;
-   if(input.disabled||input.readOnly||input.value!==p.original){config.notify('El texto cambió. Lo conservamos; vuelve a preparar el borrador.');return}
-   config.onUse(p.text);assisted.set(p.phone,true);reset();$('bruno-panel').open=false;config.notify('Borrador en el editor. Revísalo y pulsa Enviar.');
-  };
-  $('rewrite-cancel').onclick=reset;
-  config.getInput().addEventListener('input',()=>{if(!config.getInput().value.trim())assisted.delete(config.getPhone())});
-  return {reset};
+ const assisted=new Set(), $=id=>root.document.getElementById(id);
+ let epoch=0, undo=null;
+ function reset(){
+   epoch++; undo=null;
+   const button=$('rewrite-text');
+   if(button){button.disabled=false;button.textContent='Corregir'}
  }
- root.CubicoRewrite={init,reset,isAssisted:phone=>assisted.has(phone),sent:phone=>assisted.delete(phone),clear(){assisted.clear();reset()}};
+ function init(config){
+   const button=$('rewrite-text'),input=config.getInput();
+   function apply(text){
+     config.onUse(text);
+     input.focus({preventScroll:true});
+     input.setSelectionRange(text.length,text.length);
+   }
+   button.onclick=async()=>{
+     if(button.disabled)return;
+     const phone=config.getPhone(),session=config.getSession(),original=input.value;
+     if(!phone||input.disabled||input.readOnly)return;
+     if(undo && undo.phone===phone && undo.session===session && undo.text===original){
+       if(!undo.assisted)assisted.delete(phone);
+       apply(undo.original);reset();return;
+     }
+     reset();
+     if(!original.trim()){input.focus();config.notify('Escribe primero el mensaje que quieres corregir.');return}
+     const token=epoch;
+     button.disabled=true;button.textContent='Corrigiendo…';
+     try{
+       const r=await config.request(phone,{mensaje:original});
+       const result=await r.json();
+       if(token!==epoch||phone!==config.getPhone()||session!==config.getSession()||
+          input.disabled||input.readOnly||input.value!==original)return;
+       if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:'No se pudo corregir el texto.');
+       const text=result.borrador;
+       if(result.telefono!==phone||result.enviado!==false||typeof text!=='string'||!text.trim())
+         throw Error('No se pudo validar la corrección.');
+       if(text===original){config.notify('El texto ya está bien.');return}
+       undo={phone,session,original,text,assisted:assisted.has(phone)};
+       assisted.add(phone);
+       $('bruno-panel').open=false;
+       apply(text);
+     }catch(e){if(token===epoch)config.notify(e.message||'No se pudo corregir. Tu texto se conserva.')}
+     finally{if(token===epoch){button.disabled=false;button.textContent=undo?'Deshacer':'Corregir'}}
+   };
+   input.addEventListener('input',()=>{reset();if(!input.value.trim())assisted.delete(config.getPhone())});
+   return {reset};
+ }
+ root.CubicoRewrite={init,reset,isAssisted:phone=>assisted.has(phone),
+   sent(phone){assisted.delete(phone);if(undo?.phone===phone)reset()},
+   clear(){assisted.clear();reset()}};
 })(window);
