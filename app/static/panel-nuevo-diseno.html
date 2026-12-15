@@ -1863,7 +1863,10 @@
     .overview-details>summary{cursor:pointer;padding:6px;min-height:36px;font-weight:650}
     .overview-details[open]>summary{margin-bottom:10px}
     @media(max-width:760px){
-      html:has(body[data-view="route"]:not(.driver-focus)){scroll-padding-block-end:96px}
-      body[data-view="route"]:not(.driver-focus) #route{padding-bottom:96px}
+      body[data-view="route"]:not(.driver-focus) #route{
+        position:fixed;inset:0 0 var(--mobile-navigation-height,85px);
+        z-index:20;overflow-y:auto;overscroll-behavior:contain;
+        padding:calc(12px + env(safe-area-inset-top)) 12px 20px;background:var(--bg)
+      }
     }
 
