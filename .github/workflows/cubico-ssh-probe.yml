@@ -1,0 +1,31 @@
+name: Probar conexión SSH de Cúbico
+on:
+  push:
+    branches: [ops/mobile-deploy]
+    paths: [.github/workflows/cubico-ssh-probe.yml]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Comprobar respuesta del servidor
+        env:
+          PROBE_KEY: ${{ secrets.CUBICO_PROBE_KEY }}
+          PROBE_HOST_KEY: ${{ secrets.CUBICO_PROBE_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${PROBE_KEY:?Falta CUBICO_PROBE_KEY}"
+          : "${PROBE_HOST_KEY:?Falta CUBICO_PROBE_KNOWN_HOSTS}"
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s\n' "$PROBE_KEY" | tr -d '\r' > "$tmp/key"
+          printf '%s\n' "$PROBE_HOST_KEY" | tr -d '\r' > "$tmp/known_hosts"
+          result=$(ssh -nT -i "$tmp/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/known_hosts" \
+            -o HostKeyAlgorithms=ecdsa-sha2-nistp256 -o ConnectTimeout=15 \
+            cubico-deploy@178.104.169.244)
+          test "$result" = CUBICO_PROBE_OK
+          echo CUBICO_PROBE_OK
