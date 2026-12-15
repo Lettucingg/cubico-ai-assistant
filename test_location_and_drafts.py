@@ -93,9 +93,10 @@ def test_draft_endpoint_never_sends_and_rejects_new_messages(monkeypatch):
     monkeypatch.setattr(panel,'_validar_operador_conversacion',lambda *a,**kw:session)
     redact=Mock(return_value='El retiro se coordina con Teresa.')
     sent=AsyncMock(side_effect=AssertionError('Draft cannot send'))
-    monkeypatch.setattr(panel,'redactar_respuesta_de_asesor',redact)
+    monkeypatch.setattr(panel,'corregir_texto_operador',redact)
     monkeypatch.setattr(panel,'enviar_respuesta_natural',sent)
     result=asyncio.run(panel.mejorar_borrador('5071',panel.BorradorAsistidoPayload(mensaje='Coordina con Teresa'),'alexander'))
+    redact.assert_called_once_with('Coordina con Teresa', '5071')
     assert result['enviado'] is False;sent.assert_not_called()
     def changed(*_):messages.append({'role':'user','content':'Tengo otra pregunta'});return 'viejo'
     redact.side_effect=changed

@@ -52,7 +52,7 @@ from app.tools.facturas import (
 from app.ai.orchestrator import (
     contexto_plantilla_propuesta,
     contexto_plantilla_saludo,
-    redactar_respuesta_de_asesor,
+    redactar_respuesta_de_asesor, corregir_texto_operador,
 )
 from app.api.whatsapp import (
     enviar_audio_whatsapp,
@@ -1506,10 +1506,8 @@ async def mejorar_borrador(telefono: str, body: BorradorAsistidoPayload,
     if not message:
         raise HTTPException(status_code=422, detail='Escribe primero el texto que quieres mejorar.')
     history = session.obtener_historial()
-    original = next((str(m.get('content', '')) for m in reversed(history)
-                     if m.get('role') == 'user'), '')
     try:
-        draft = await asyncio.to_thread(redactar_respuesta_de_asesor, original, message, telefono)
+        draft = await asyncio.to_thread(corregir_texto_operador, message, telefono)
     except Exception:
         logger.exception('No se pudo preparar el borrador')
         raise HTTPException(status_code=502, detail='No se pudo mejorar el texto. Se conserva tu mensaje y no se envió nada.') from None
