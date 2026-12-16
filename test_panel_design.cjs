@@ -58,6 +58,7 @@ const tick=()=>new Promise(setImmediate);
  }
  chatSearch.value='';
  chatSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
+ w.aplicarFiltroSolicitud('all');
  w.showView('overview');
 
  w.showView('chats');
