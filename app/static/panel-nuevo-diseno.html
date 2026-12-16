@@ -72,6 +72,29 @@
 <link rel="stylesheet" href="/static/chat-expanded.css?v=1.6.21">
 <link rel="stylesheet" href="/static/delivery-case.css?v=1.6.21">
 <link rel="stylesheet" href="/static/requests.css?v=1.6.21-receipts">
+  <style>
+    #customer-panel.mobile-open{display:flex;flex-direction:column;overflow:hidden}
+    #customer-panel.mobile-open .customer-head{position:static;flex:none}
+    #customer-panel.mobile-open .customer-content{min-height:0;overflow:auto;overscroll-behavior:contain}
+    #customer-panel #customer-close{width:auto;min-width:68px;min-height:44px;padding:0 10px;font-size:14px;flex:none}
+    .case-next-step{margin:12px 0;padding:12px;border-radius:10px;background:#f7f5ef}
+    .case-next-step h4{margin:0 0 4px}
+    .case-next-step p{margin:0;font-size:14px;line-height:1.45}
+    .daily-shortcuts{padding:16px;margin-bottom:14px}
+    .daily-shortcuts h2{font-size:18px;margin:0 0 12px}
+    .daily-shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+    .daily-shortcuts-grid .btn{text-align:left;min-height:46px;font-size:14px;line-height:1.35;white-space:normal}
+    .overview-details{padding:12px;margin-bottom:14px}
+    .overview-details>summary{cursor:pointer;padding:6px;min-height:36px;font-weight:650}
+    .overview-details[open]>summary{margin-bottom:10px}
+    @media(max-width:760px){
+      body[data-view="route"]:not(.driver-focus) #route{
+        position:fixed;inset:0 0 var(--mobile-navigation-height,85px);
+        z-index:20;overflow-y:auto;overscroll-behavior:contain;
+        padding:calc(12px + env(safe-area-inset-top)) 12px 20px;background:var(--bg)
+      }
+    }
+  </style>
 </head>
 <body data-panel-version="1.6.21"><dialog id="general-bruno-drawer" aria-labelledby="general-bruno-title"><header class="general-bruno-head"><div><h2 id="general-bruno-title">Consultar a Bruno</h2><small>Privado · dudas generales del equipo</small></div><button class="btn" type="button" id="general-bruno-close" aria-label="Cerrar consulta">×</button></header><div class="general-bruno-body"><p class="general-bruno-note">Pregunta sobre procesos, tarifas o situación operativa. También puedes buscar un cliente y consultar su casillero, saldo o paquetes aquí mismo. Esta ventana es privada para el equipo y no envía mensajes.</p><section class="general-bruno-customer"><label for="general-bruno-search">Cliente (opcional)</label><div class="general-bruno-search-row"><input id="general-bruno-search" type="search" maxlength="120" placeholder="Nombre, código o teléfono" autocomplete="off"><button class="btn" id="general-bruno-search-button" type="button">Buscar</button></div><p id="general-bruno-selected" hidden></p><button class="btn" type="button" id="general-bruno-clear-customer" hidden>Quitar cliente</button><div id="general-bruno-customers" aria-live="polite"></div></section><div class="general-bruno-shortcuts"><button type="button" data-general-bruno-prompt="¿Qué condiciones tiene la campaña SOMOSCUBICO y qué falta para activarla?">Campaña</button><button type="button" data-general-bruno-prompt="¿Cuáles son las formas de pago disponibles?">Pagos</button><button type="button" data-general-bruno-prompt="¿Cuál es la situación operativa y la ubicación confirmada del local?">Situación actual</button></div><label for="general-bruno-question">¿Qué necesitas saber?</label><textarea id="general-bruno-question" rows="4" maxlength="2000" placeholder="Pregunta sobre Cúbico o pega hasta tres trackings…"></textarea><div class="general-bruno-actions"><button class="btn dark" type="button" id="general-bruno-ask">Consultar</button><button class="btn" type="button" id="general-bruno-prepare">Preparar respuesta</button></div><p id="general-bruno-status" role="status" aria-live="polite">La consulta se conserva mientras navegas por el panel.</p><section id="general-bruno-output" hidden><small id="general-bruno-source"></small><p id="general-bruno-answer"></p><div id="general-bruno-draft-wrap" hidden><label for="general-bruno-draft">Borrador · revisa antes de enviarlo</label><textarea id="general-bruno-draft" rows="5" readonly></textarea></div><div class="general-bruno-actions"><button class="btn" type="button" id="general-bruno-copy">Copiar respuesta</button></div></section></div></dialog>
 
@@ -1867,25 +1890,3 @@
   </script>
 </body>
 </html>
-    #customer-panel.mobile-open{display:flex;flex-direction:column;overflow:hidden}
-    #customer-panel.mobile-open .customer-head{position:static;flex:none}
-    #customer-panel.mobile-open .customer-content{min-height:0;overflow:auto;overscroll-behavior:contain}
-    #customer-panel #customer-close{width:auto;min-width:68px;min-height:44px;padding:0 10px;font-size:14px;flex:none}
-    .case-next-step{margin:12px 0;padding:12px;border-radius:10px;background:#f7f5ef}
-    .case-next-step h4{margin:0 0 4px}
-    .case-next-step p{margin:0;font-size:14px;line-height:1.45}
-    .daily-shortcuts{padding:16px;margin-bottom:14px}
-    .daily-shortcuts h2{font-size:18px;margin:0 0 12px}
-    .daily-shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
-    .daily-shortcuts-grid .btn{text-align:left;min-height:46px;font-size:14px;line-height:1.35;white-space:normal}
-    .overview-details{padding:12px;margin-bottom:14px}
-    .overview-details>summary{cursor:pointer;padding:6px;min-height:36px;font-weight:650}
-    .overview-details[open]>summary{margin-bottom:10px}
-    @media(max-width:760px){
-      body[data-view="route"]:not(.driver-focus) #route{
-        position:fixed;inset:0 0 var(--mobile-navigation-height,85px);
-        z-index:20;overflow-y:auto;overscroll-behavior:contain;
-        padding:calc(12px + env(safe-area-inset-top)) 12px 20px;background:var(--bg)
-      }
-    }
-
