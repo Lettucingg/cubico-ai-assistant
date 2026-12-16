@@ -39,6 +39,28 @@ w.eval(inline+`\nwindow.seedDesign=()=>{creds='test';usuarioActual='alexander';d
 const tick=()=>new Promise(setImmediate);
 (async()=>{
  w.seedDesign();assert.equal(d.getElementById('chat-welcome').hidden,false);assert.equal(w.getComputedStyle(d.querySelector('.composer')).display,'none');assert.equal(d.querySelectorAll('#chat-search').length,1);assert.equal(d.querySelector('.inbox').classList.contains('has-chat'),false);await w.refrescarPanel();
+ for(const [search,shortcut] of [
+   ['chat-search','.daily-shortcuts [data-chat-filter="sin_leer"]'],
+   ['request-search','.daily-shortcuts [data-package-filter="payment"]']
+ ]){
+   const input=d.getElementById(search);
+   input.value='búsqueda anterior';
+   input.dispatchEvent(new w.Event('input',{bubbles:true}));
+   d.querySelector(shortcut).click();
+   assert.equal(input.value,'','el acceso directo abre la cola sin arrastrar búsquedas');
+ }
+ const chatSearch=d.getElementById('chat-search');
+ const cliente={nombre:'María Pérez',codigo_cliente_verificado:'CUB-42',telefono:'+507 6123-4567'};
+ for(const valor of ['maria perez','cub-42','6123 4567']){
+   chatSearch.value=valor;
+   chatSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
+   assert.equal(w.coincideBusqueda(cliente),true,valor);
+ }
+ chatSearch.value='';
+ chatSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
+ w.aplicarFiltroSolicitud('all');
+ w.showView('overview');
+
  w.showView('chats');
  assert.equal(d.querySelector('#chat-items .chat-item').dataset.telefono,'5071');
  assert.match(d.getElementById('unread-notice').textContent,/Abrir primer chat sin leer/);assert.equal(d.getElementById('chat-unread-count').textContent,'1 sin leer');assert.equal(d.getElementById('open-first-unread').hidden,false);assert.equal(d.querySelector('#chat-items .chat-item').getAttribute('aria-label'),'Abrir conversación con Lissete, sin leer');assert.ok(d.querySelector('#chat-items .chat-chevron'));

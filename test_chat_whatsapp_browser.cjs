@@ -76,7 +76,24 @@ const screenshotDir=process.env.QA_SCREENSHOT_DIR;
     assert.equal(panelState.filter,'none');
     await page.locator('#tab-chat').click();assert.equal(await page.locator('#management-chat').isVisible(),true);
     await page.locator('#tab-cliente').click();assert.equal(await page.locator('#management-cliente').isVisible(),true);
-    await page.locator('#customer-close').click();
+    const close=page.locator('#customer-close');
+    try{await close.click({timeout:4000})}
+    catch(error){
+      const layout=await close.evaluate(button=>{
+        const rect=button.getBoundingClientRect();
+        const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+        const describe=el=>el&&({tag:el.tagName,id:el.id,className:el.className});
+        return {rect:rect.toJSON(),viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],
+          hit:describe(document.elementFromPoint(x,y)),
+          stack:document.elementsFromPoint(x,y).slice(0,6).map(describe),
+          elements:[button,button.parentElement,button.closest('#customer-panel')].map(el=>{
+            const style=getComputedStyle(el);
+            return {node:describe(el),rect:el.getBoundingClientRect().toJSON(),
+              pointerEvents:style.pointerEvents,position:style.position,display:style.display,zIndex:style.zIndex};
+          })};
+      });
+      throw Error('Customer close hit testing: '+JSON.stringify(layout),{cause:error});
+    }
     assert.equal(await page.locator('.inbox #customer-panel').count(),1,'closed drawer restored to its original layout');
     assert.equal(await page.locator('#chat-actions-toggle').getAttribute('aria-expanded'),'false');
    }

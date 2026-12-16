@@ -41,9 +41,9 @@ const point=id=>({id,telefono:'50760000001',nombre:'Cliente de prueba '+id,codig
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,`${width}px list overflows`);
       const undersized=await page.locator('#driver-route .btn').evaluateAll(items=>items.filter(el=>el.getBoundingClientRect().height<44).map(el=>el.textContent));
       assert.deepEqual(undersized,[],`${width}px small driver controls`);
-      await page.locator('[data-route-loaded=a]').check();
+      await page.locator('label.route-check').filter({has:page.locator('[data-route-loaded=a]')}).click();
       await page.waitForFunction(()=>!document.querySelector('#driver-route[aria-busy=true]'));
-      await page.locator('[data-route-loaded=b]').check();
+      await page.locator('label.route-check').filter({has:page.locator('[data-route-loaded=b]')}).click();
       await page.waitForFunction(()=>!document.querySelector('[data-route-start]').disabled);
       await page.locator('[data-route-start]').click();
       await page.waitForFunction(()=>document.body.classList.contains('driver-focus'));
