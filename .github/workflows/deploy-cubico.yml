@@ -1,0 +1,36 @@
+name: Desplegar Cúbico
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cubico-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Solicitar despliegue de la revisión aprobada
+        env:
+          DEPLOY_HOST: ${{ vars.CUBICO_DEPLOY_HOST }}
+          DEPLOY_KEY: ${{ secrets.CUBICO_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.CUBICO_DEPLOY_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Falta configurar el servidor}"
+          : "${DEPLOY_KEY:?Falta la llave de despliegue}"
+          : "${DEPLOY_KNOWN_HOSTS:?Falta la identidad verificada del servidor}"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -- "cubico-deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA"
